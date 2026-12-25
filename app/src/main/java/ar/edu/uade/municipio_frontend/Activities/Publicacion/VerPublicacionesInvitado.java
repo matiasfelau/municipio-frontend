@@ -34,6 +34,7 @@ import ar.edu.uade.municipio_frontend.Models.Publicacion;
 import ar.edu.uade.municipio_frontend.Models.Vecino;
 import ar.edu.uade.municipio_frontend.R;
 import ar.edu.uade.municipio_frontend.Services.PublicacionService;
+import ar.edu.uade.municipio_frontend.Utilities.Adapter.AdapterPublicacion;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -131,7 +132,7 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
 
         // Configuración de la lista de publicaciones
         mPublicaciones = new ArrayList<>();
-        mAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, mPublicaciones);
+        mAdapter = new AdapterPublicacion(this, mPublicaciones);
         listPublicaciones.setAdapter(mAdapter);
 
         // Configurar visibilidad inicial de los botones de navegación

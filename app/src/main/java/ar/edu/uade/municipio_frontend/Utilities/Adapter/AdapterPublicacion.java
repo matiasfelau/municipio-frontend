@@ -53,6 +53,7 @@ public class AdapterPublicacion  extends ArrayAdapter<Publicacion> {
         descripcion.setText(item.getDescripcion());
         hora.setText(item.getFecha().substring(0, 14));
         autor.setText(item.getAutor());
+        contenedorFotos.removeAllViews();
         for (String url : item.getImageUris()) {
             addImageToLayout(url);
         }
