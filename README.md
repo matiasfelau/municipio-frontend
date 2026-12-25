@@ -52,7 +52,7 @@ Al generar un reclamo sin Wi-Fi, la app pregunta si se usan los datos móviles. 
 - Retrofit y Gson para la API, OkHttp para subir archivos.
 - SQLite para la sesión y los reclamos pendientes.
 - osmdroid para los mapas y Glide para las imágenes.
-- Firebase Cloud Messaging y Analytics.
+- Firebase Cloud Messaging.
 
 ## Cómo correrla
 
@@ -77,9 +77,9 @@ Para probar el registro: DNI `32333444`, DNI `33444555` o pasaporte `AAA123456`.
 - La contraseña queda en texto plano en el dispositivo, para volver a entrar sin escribirla.
 - La app registra el dispositivo para notificaciones push, pero no se envía ninguna.
 - De un reclamo guardado sin Wi-Fi no se conservan las fotos, y se borra del teléfono al intentar enviarlo, aunque el envío falle.
-- El detalle de un comercio no muestra su ubicación: el mapa queda en la del dispositivo.
 - Un reclamo buscado por número solo se puede abrir si está en la página que se estaba viendo.
-- Si el servidor rechaza una denuncia, la app se cierra.
+- En una denuncia no se pueden quitar los adjuntos elegidos: si alguno pasa los 10 MB hay que volver atrás y empezar de nuevo, y uno muy grande (probado con 30 MB) cierra la app.
+- Enviar un comercio o un profesional sin teléfono cierra la app.
 - Los PDF adjuntos se abren con el visor de Google, así que necesitan un servidor accesible desde internet.
 - Se probó en un emulador con Android 17; no en versiones anteriores ni en un teléfono.
 
