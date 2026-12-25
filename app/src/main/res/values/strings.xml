@@ -29,12 +29,4 @@
         <item>@string/VECINO</item>
         <item>@string/COMERCIO</item>
     </string-array>
-
-
-    <string-array name="desperfecto_options">
-        <item>Desperfecto 1</item>
-        <item>Desperfecto 2</item>
-        <item>Desperfecto 3</item>
-
-    </string-array>
 </resources>
