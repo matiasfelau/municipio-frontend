@@ -38,9 +38,17 @@ public class MapHelper {
     }
 
     public void startService(boolean permissionsGranted) {
+        if (marker == null) {
+            initializeMap();
+        }
         if (checkLocationPermissions() ||
                 permissionsGranted) {
-            initializeMap();
+            Location currentLocation = getLastKnownLocation();
+            if (currentLocation != null) {
+                showCurrentLocation(currentLocation);
+            } else {
+                Log.e("MapError", "No se pudo encontrar la ubicación del dispositivo.");
+            }
         }
     }
 
@@ -65,13 +73,12 @@ public class MapHelper {
         Configuration.getInstance().setUserAgentValue(BuildConfig.APPLICATION_ID);
         map.setTileSource(TileSourceFactory.MAPNIK);
         map.getController().setZoom(15.0);
-        Location currentLocation = getLastKnownLocation();
+        GeoPoint defaultPoint = new GeoPoint(39.56968069719455, 2.6505419523701215);
+        map.getController().setCenter(defaultPoint);
         marker = new Marker(map);
-        if (currentLocation != null) {
-            showCurrentLocation(currentLocation);
-        } else {
-            Log.e("MapError", "No se pudo encontrar la ubicación del dispositivo.");
-        }
+        marker.setPosition(defaultPoint);
+        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        map.getOverlays().add(marker);
         map.getOverlays().add(new MapEventsOverlay(setUpEventsReceiver()));
     }
 
@@ -107,7 +114,6 @@ public class MapHelper {
         marker.setPosition(startPoint);
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         marker.setTitle("Ubicación actual.");
-        map.getOverlays().add(marker);
     }
 
     @NonNull
@@ -119,7 +125,6 @@ public class MapHelper {
                 marker.setPosition(newPoint);
                 marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
                 marker.setTitle("Nueva ubicación.");
-                map.getOverlays().add(marker);
                 return true;
             }
 
@@ -137,7 +142,6 @@ public class MapHelper {
         marker.setPosition(startPoint);
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         marker.setTitle("Nueva ubicación.");
-        map.getOverlays().add(marker);
     }
 
     public BigDecimal getMarkerLatitude() {
