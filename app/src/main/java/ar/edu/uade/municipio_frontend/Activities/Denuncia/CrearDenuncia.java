@@ -174,7 +174,7 @@ public class CrearDenuncia extends AppCompatActivity {
                         && ((!insertNombre.getText().toString().isEmpty() && !insertApellido.getText().toString().isEmpty()) || !insertNombreComercio.getText().toString().isEmpty())
                         && !insertDireccion.getText().toString().isEmpty()){
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-
+                        fileStrings = new ArrayList<>();
                         for(Uri uri: fileUris){
                             fileStrings.add(convertFileToBase64(uri));
                         }
@@ -270,33 +270,13 @@ public class CrearDenuncia extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Denuncia> call, @NonNull Response<Denuncia> response) {
 
-                try {
-                    assert response.body() != null;
-                    String message = "El ID del reclamo es: " + response.body().getIdDenuncia();
-                    showSnackbarAndWait(message,response.body().getIdDenuncia(), true, this::navigateToVerDenuncias);
-
-                }catch (AssertionError ignored) {
-
+                if (response.body() == null) {
+                    avisarDenunciaNoCreada(response.code());
+                    return;
                 }
 
-                if (response.code() == 200) {
-
-                } else if (response.code() == 400) {
-                    System.out.println(response.code());
-
-                } else if (response.code() == 401) {
-                    System.out.println(response.code());
-
-                } else if (response.code() == 403) {
-                    System.out.println(response.code());
-
-                } else if (response.code() == 500) {
-                    System.out.println(response.code());
-
-                } else {
-                    System.out.println(response.code());
-
-                }
+                String message = "El ID del reclamo es: " + response.body().getIdDenuncia();
+                showSnackbarAndWait(message,response.body().getIdDenuncia(), true, this::navigateToVerDenuncias);
             }
 
             private void navigateToVerDenuncias() {
@@ -357,7 +337,11 @@ public class CrearDenuncia extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Denuncia> call, @NonNull Response<Denuncia> response) {
 
-                assert response.body() != null;
+                if (response.body() == null) {
+                    avisarDenunciaNoCreada(response.code());
+                    return;
+                }
+
                 Toast.makeText(getApplicationContext(), "El ID de la denuncia es:"+ response.body().getIdDenuncia(), Toast.LENGTH_LONG).show();
 
                 Intent nuevaActividad = new Intent(CrearDenuncia.this, VerDenuncias.class);
@@ -369,25 +353,6 @@ public class CrearDenuncia extends AppCompatActivity {
                 nuevaActividad.putExtra("USUARIO", getIntent().getStringExtra("USUARIO"));
 
                 startActivity(nuevaActividad);
-
-                if (response.code() == 200) {
-
-                } else if (response.code() == 400) {
-                    System.out.println(response.code());
-
-                } else if (response.code() == 401) {
-                    System.out.println(response.code());
-
-                } else if (response.code() == 403) {
-                    System.out.println(response.code());
-
-                } else if (response.code() == 500) {
-                    System.out.println(response.code());
-
-                } else {
-                    System.out.println(response.code());
-
-                }
             }
 
             @Override
@@ -396,6 +361,11 @@ public class CrearDenuncia extends AppCompatActivity {
 
             }
         });
+    }
+
+    private void avisarDenunciaNoCreada(int codigo) {
+        System.out.println(codigo);
+        Toast.makeText(getApplicationContext(), "No se pudo crear la denuncia.", Toast.LENGTH_LONG).show();
     }
 
     private void checkPermissions() {
