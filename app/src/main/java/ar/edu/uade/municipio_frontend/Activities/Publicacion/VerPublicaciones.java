@@ -197,6 +197,7 @@ public class VerPublicaciones extends AppCompatActivity {
                     @NonNull Response<List<Publicacion>> response) {
                 if (response.code() == 200) {
                     publicaciones.clear();
+                    prueba.clear();
                     for (Publicacion p : response.body()) {
                         prueba.add(p);
                     }
