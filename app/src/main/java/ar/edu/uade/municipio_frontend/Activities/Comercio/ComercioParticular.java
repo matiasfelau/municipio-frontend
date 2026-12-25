@@ -165,6 +165,10 @@ public class ComercioParticular extends AppCompatActivity {
 
                     descripcionComercioParticular.setText(comercio.getDescripcion());
 
+                    if (comercio.getLatitud() != null && comercio.getLongitud() != null) {
+                        mapHelper.setLocation(comercio.getLatitud(), comercio.getLongitud());
+                    }
+
                     getFotos(comercio.getIdComercio());
 
 
