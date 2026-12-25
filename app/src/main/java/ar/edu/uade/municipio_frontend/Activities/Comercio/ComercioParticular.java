@@ -142,7 +142,6 @@ public class ComercioParticular extends AppCompatActivity {
 
         ComercioService comercioService = retrofit.create(ComercioService.class);
 
-        System.out.println(autenticacion.getToken());
 
         Call<Comercio> call = comercioService.getComercio(id, autenticacion);
 
@@ -170,7 +169,6 @@ public class ComercioParticular extends AppCompatActivity {
 
                     getFotos(comercio.getIdComercio());
 
-                    System.out.println(comercio.toString());
 
 
                 } else if (response.code() == 400) {//este? badrequest?

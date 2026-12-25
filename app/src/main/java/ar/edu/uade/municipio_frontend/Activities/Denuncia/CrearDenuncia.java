@@ -503,7 +503,6 @@ public class CrearDenuncia extends AppCompatActivity {
 
             byte[] byteArray = byteArrayOutputStream.toByteArray();
             String base64String = Base64.encodeToString(byteArray, Base64.NO_WRAP);
-            System.out.println("Base 64: " + base64String);
 
             return base64String;
         } catch (Exception e) {

@@ -98,7 +98,6 @@ public class VecinoRegistro extends AppCompatActivity {
                 String email = inputEmail.getText().toString();
 
                 if (EmailValidation.patternMatches(email, regexPattern)) {
-                    System.out.println(tipoDocumentacion+inputDocumento.getText().toString());
                     registrar(new CredencialVecino(tipoDocumentacion+inputDocumento.getText().toString(), "", email));
 
                 } else {

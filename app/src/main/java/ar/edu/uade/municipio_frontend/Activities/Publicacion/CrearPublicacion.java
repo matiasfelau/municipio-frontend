@@ -266,7 +266,6 @@ public class CrearPublicacion extends AppCompatActivity {
                 .addConverterFactory(GsonConverterFactory.create()).build();
         PublicacionService publicacionService = retrofit.create(PublicacionService.class);
         AutenticacionPublicacion autenticacionPublicacion = new AutenticacionPublicacion(publicacion, autenticacion);
-        System.out.println(autenticacionPublicacion.toString());
         Call<Publicacion> call = publicacionService.nuevaPublicacion(autenticacionPublicacion);
         call.enqueue(new Callback<Publicacion>() {
             @Override

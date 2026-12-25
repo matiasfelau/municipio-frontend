@@ -337,7 +337,6 @@ public class ReclamoParticular extends AppCompatActivity {
 
     private void addItem(MovimientoReclamo movimientoReclamo){
         if (movimientoReclamo != null) {
-            System.out.println(movimientoReclamo.toString());
             adapter.add(movimientoReclamo.getCausa()+" "+movimientoReclamo.getFecha().substring(0,10));
         }
 
@@ -348,7 +347,6 @@ public class ReclamoParticular extends AppCompatActivity {
 
         ReclamoService reclamoService = retrofit.create(ReclamoService.class);
 
-        System.out.println(autenticacion.getToken());
 
         Call<Reclamo> call = reclamoService.getReclamo(id, autenticacion);
 
@@ -369,7 +367,6 @@ public class ReclamoParticular extends AppCompatActivity {
 
                     getFotos(reclamo.getIdReclamo());
 
-                    System.out.println(reclamo.toString());
 
                     getSitio(reclamo.getIdSitio());
 

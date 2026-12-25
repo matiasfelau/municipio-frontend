@@ -86,7 +86,6 @@ public class VecinoIngreso extends AppCompatActivity {
 
         if (ingresado) {
             Vecino vecino = helper.getVecinoByDocumento(getIntent().getStringExtra("documento"));
-            System.out.println(vecino.toString());
             ingresar(new CredencialVecino(
                     vecino.getDocumento(),
                     vecino.getPassword(),

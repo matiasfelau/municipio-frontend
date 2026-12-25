@@ -141,7 +141,6 @@ public class DenunciaParticular extends AppCompatActivity {
 
         DenunciaService denunciaService = retrofit.create(DenunciaService.class);
 
-        System.out.println(autenticacion.getToken());
 
         Call<Denuncia> call = denunciaService.getDenuncia(id, autenticacion);
 
@@ -164,7 +163,6 @@ public class DenunciaParticular extends AppCompatActivity {
 
                     getFotos(denuncia.getIdDenuncia());
 
-                    System.out.println(denuncia.toString());
 
                     getMovimientos(denuncia.getIdDenuncia());
 
@@ -272,7 +270,6 @@ public class DenunciaParticular extends AppCompatActivity {
         );
         imageView.setLayoutParams(params);
         contenedorArchivos.addView(imageView);
-        System.out.println("URL de la imagen: " + url);
 
         Glide.with(this)
                 .load(url)
@@ -340,7 +337,6 @@ public class DenunciaParticular extends AppCompatActivity {
 
     private void addItem(MovimientoDenuncia movimientoDenuncia){
         if (movimientoDenuncia != null) {
-            System.out.println(movimientoDenuncia.toString());
             adapter.add(movimientoDenuncia.getCausa()+" "+movimientoDenuncia.getFecha().substring(0,10));
         }
 

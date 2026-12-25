@@ -83,8 +83,6 @@ public class Template extends AppCompatActivity {
                         // Get new FCM registration token
                         String token = task.getResult();
 
-                        // Log and send token to your server
-                        Log.d(TAG, "FCM Token: " + token);
                         try{
                             sendTokenToServer(token);
                         }catch(Exception e){

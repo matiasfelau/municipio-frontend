@@ -341,11 +341,9 @@ public class VerReclamos extends AppCompatActivity {
                 if (position == 1) {
                     filtro.setTipo("documento");
                     filtro.setDato(vecinoHelper.getVecinos().get(0).getDocumento());
-                    System.out.println(filtro.toString());
                 } else if (position == 2) {
                     filtro.setTipo("");
                     filtro.setDato("");
-                    System.out.println(filtro.toString());
                 }
             }
 
