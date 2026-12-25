@@ -52,6 +52,10 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
         VecinoHelper vecinoHelper = new VecinoHelper(this);
 
+        if (vecinoHelper.getVecinos().isEmpty()) {
+            return;
+        }
+
         String documento = vecinoHelper.getVecinos().get(0).getDocumento();
 
         DocumentoToken documentoToken = new DocumentoToken(documento, token);
