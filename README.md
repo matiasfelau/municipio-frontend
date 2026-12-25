@@ -78,8 +78,11 @@ Para probar el registro: DNI `32333444`, DNI `33444555` o pasaporte `AAA123456`.
 - La app registra el dispositivo para notificaciones push, pero no se envía ninguna.
 - De un reclamo guardado sin Wi-Fi no se conservan las fotos, y se borra del teléfono al intentar enviarlo, aunque el envío falle.
 - Un reclamo buscado por número solo se puede abrir si está en la página que se estaba viendo.
-- En una denuncia no se pueden quitar los adjuntos elegidos: si alguno pasa los 10 MB hay que volver atrás y empezar de nuevo, y uno muy grande (probado con 30 MB) cierra la app.
-- Enviar un comercio o un profesional sin teléfono cierra la app.
+- Los adjuntos de una denuncia no pueden pasar los 10 MB en total. Los elegidos no se pueden quitar: para cambiarlos hay que volver atrás y empezar de nuevo.
+- Si el alta de un comercio o de un profesional no llega a hacerse (le falta el nombre, el correo no es válido, el servidor la rechaza o no hay red), no se muestra ningún aviso. Una denuncia enviada sin red tampoco avisa.
+- Al denunciar a un vecino, la pantalla sigue abierta hasta descartar el aviso con el ID, y mientras tanto se puede enviar otra vez la misma denuncia.
+- Si al dar un alta se concede solo la ubicación aproximada, el mapa de esa pantalla no se centra en el dispositivo.
+- En el detalle de un comercio o de un profesional, tocar el mapa mueve el marcador, sin guardar nada.
 - Los PDF adjuntos se abren con el visor de Google, así que necesitan un servidor accesible desde internet.
 - Se probó en un emulador con Android 17; no en versiones anteriores ni en un teléfono.
 
