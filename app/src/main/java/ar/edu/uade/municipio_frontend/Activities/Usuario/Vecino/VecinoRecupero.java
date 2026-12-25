@@ -72,9 +72,9 @@ public class VecinoRecupero extends AppCompatActivity {
         spinnerTipoDocumentacion.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position==1) {
+                if (position==0) {
                     tipoDocumentacion = "DNI";
-                } else if (position==2) {
+                } else if (position==1) {
                     tipoDocumentacion = "PAS";
                 }
             }
