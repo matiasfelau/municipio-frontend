@@ -8,9 +8,11 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.view.View;
 import android.widget.AdapterView;
@@ -60,7 +62,9 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class CrearDenuncia extends AppCompatActivity {
     private static final int PICK_FILES_REQUEST = 1;
+    private static final long MAXIMO_ADJUNTOS = 10 * 1024 * 1024;
     private List<Uri> fileUris = new ArrayList<>();
+    private long bytesAdjuntos = 0;
 
     private List<String> fileStrings = new ArrayList<>();
 
@@ -70,16 +74,18 @@ public class CrearDenuncia extends AppCompatActivity {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
 
                     Intent data = result.getData();
+                    List<Uri> elegidos = new ArrayList<>();
                     if (data.getClipData() != null) {
                         int count = data.getClipData().getItemCount();
                         for (int i = 0; i < count; i++) {
                             Uri fileUri = data.getClipData().getItemAt(i).getUri();
-                            fileUris.add(fileUri);
+                            elegidos.add(fileUri);
                         }
                     }else if (data.getData() != null) {
                         Uri fileUri = data.getData();
-                        fileUris.add(fileUri);
+                        elegidos.add(fileUri);
                     }
+                    agregarAdjuntos(elegidos);
                 }
             }
     );
@@ -257,6 +263,45 @@ public class CrearDenuncia extends AppCompatActivity {
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         filePickerLauncher.launch(Intent.createChooser(intent, "Select Files"));
 
+    }
+
+    private void agregarAdjuntos(List<Uri> elegidos) {
+        List<Uri> nuevos = new ArrayList<>();
+        long total = bytesAdjuntos;
+        boolean faltaTamano = false;
+        for (Uri uri : elegidos) {
+            Long tamano = obtenerTamano(uri);
+            if (tamano == null) {
+                faltaTamano = true;
+            } else {
+                nuevos.add(uri);
+                total += tamano;
+            }
+        }
+
+        if (total > MAXIMO_ADJUNTOS) {
+            Toast.makeText(getApplicationContext(), "Los adjuntos no pueden superar los 10 MB en total.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        fileUris.addAll(nuevos);
+        bytesAdjuntos = total;
+        if (faltaTamano) {
+            Toast.makeText(getApplicationContext(), "No se adjuntó un archivo porque no se pudo saber su tamaño.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private Long obtenerTamano(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(uri, new String[]{OpenableColumns.SIZE}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int columna = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (columna >= 0 && !cursor.isNull(columna)) {
+                    return cursor.getLong(columna);
+                }
+            }
+            return null;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private void generarDenunciaVecino(ContainerDenunciaVecino containerDenunciaVecino) {
