@@ -44,7 +44,6 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class VerPublicacionesInvitado extends AppCompatActivity {
 
     ImageButton botonLogout;
-    ImageButton botonCambiarPantallaDerecha;
     ImageButton botonCambiarPantallaIzquierda;
     ImageButton botonCambiarPaginaDerecha;
     ImageButton botonCambiarPaginaIzquierda;
@@ -58,7 +57,6 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
     List<Publicacion> mPublicaciones;
     int paginaActual = 1;
     int totalPaginas = 1;
-    final int ITEMS_POR_PAGINA = 10;
     private Autenticacion autenticacion;
 
     @Override
@@ -90,7 +88,12 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
             botonCambiarPaginaDerecha.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    // Acción al hacer clic
+                    if (paginaActual < totalPaginas) {
+                        paginaActual++;
+                        textPaginaActual.setText(String.valueOf(paginaActual));
+                        actualizarBotones();
+                        getPublicaciones(paginaActual);
+                    }
                 }
             });
         } else {
@@ -112,7 +115,12 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
             botonCambiarPaginaIzquierda.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    // Acción al hacer clic
+                    if (paginaActual > 1) {
+                        paginaActual--;
+                        textPaginaActual.setText(String.valueOf(paginaActual));
+                        actualizarBotones();
+                        getPublicaciones(paginaActual);
+                    }
                 }
             });
         } else {
@@ -139,6 +147,7 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
         actualizarBotones();
 
         // Cargar datos desde la base de datos
+        getPaginas();
         getPublicaciones(paginaActual);
 
         // Listeners
@@ -147,34 +156,6 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
                 @Override
                 public void onClick(View v) {
                     mostrarPopupSalir();
-                }
-            });
-        }
-
-        if (botonCambiarPantallaDerecha != null) {
-            botonCambiarPantallaDerecha.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (paginaActual < totalPaginas) {
-                        paginaActual++;
-                        getPublicaciones(paginaActual);
-                    }
-                }
-            });
-        }
-
-        if (botonCambiarPantallaIzquierda != null) {
-            botonCambiarPantallaIzquierda.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (paginaActual > 1) {
-                        paginaActual--;
-                        getPublicaciones(paginaActual);
-                    } else {
-                        // Volver a la actividad de profesionales
-                        Intent intent = new Intent(VerPublicacionesInvitado.this, VerProfesionales.class);
-                        startActivity(intent);
-                    }
                 }
             });
         }
@@ -254,8 +235,6 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
                     mPublicaciones.clear();
                     mPublicaciones.addAll(response.body());
                     mAdapter.notifyDataSetChanged();
-                    totalPaginas = (int) Math.ceil((double) response.body().size() / ITEMS_POR_PAGINA);
-                    actualizarBotones();
                 } else {
                     // Manejar error en la respuesta
                 }
@@ -264,6 +243,29 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
             @Override
             public void onFailure(Call<List<Publicacion>> call, Throwable t) {
                 // Manejar fallo en la llamada
+            }
+        });
+    }
+
+    private void getPaginas() {
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl("http://10.0.2.2:8080/")
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        PublicacionService service = retrofit.create(PublicacionService.class);
+        service.getPaginas(autenticacion).enqueue(new Callback<Integer>() {
+            @Override
+            public void onResponse(Call<Integer> call, Response<Integer> response) {
+                if (response.body() != null) {
+                    totalPaginas = response.body();
+                    actualizarBotones();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Integer> call, Throwable t) {
+                System.out.println(t);
             }
         });
     }
