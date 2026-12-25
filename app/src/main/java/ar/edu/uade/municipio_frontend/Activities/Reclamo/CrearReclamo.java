@@ -174,13 +174,6 @@ public class CrearReclamo extends AppCompatActivity {
             return insets;
         });
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 1);
-        }
-
-
         connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
 
         helperSitio = new SitiosHelper(this);
@@ -273,12 +266,6 @@ public class CrearReclamo extends AppCompatActivity {
                 helperReclamo.deleteReclamos();
                 helperSitio.deleteSitios();
             }
-        }
-
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 1);
         }
 
         dropdownDesperfecto.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
