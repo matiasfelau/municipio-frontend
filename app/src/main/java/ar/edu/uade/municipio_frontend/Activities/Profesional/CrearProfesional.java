@@ -26,6 +26,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResult;
@@ -73,6 +74,7 @@ import ar.edu.uade.municipio_frontend.Services.SectorService;
 import ar.edu.uade.municipio_frontend.Utilities.Container.AutenticacionProfesional;
 import ar.edu.uade.municipio_frontend.Utilities.EmailValidation;
 import ar.edu.uade.municipio_frontend.Utilities.MapHelper;
+import ar.edu.uade.municipio_frontend.Utilities.PhoneValidation;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
@@ -383,6 +385,11 @@ public class CrearProfesional extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 if (!inputNombreProfesional.getText().toString().isEmpty()){
+                    Integer telefono = PhoneValidation.parse(inputTelefono.getText().toString());
+                    if (telefono == null) {
+                        Toast.makeText(getApplicationContext(), "Ingresá un teléfono válido.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     String email = inputEmail.getText().toString();
                     if (EmailValidation.patternMatches(email, regexPattern)) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -395,7 +402,7 @@ public class CrearProfesional extends AppCompatActivity {
                                     rubroSeleccionado,
                                     inputDescripcion.getText().toString(),
                                     inputDireccion.getText().toString(),
-                                    Integer.parseInt(inputTelefono.getText().toString()),
+                                    telefono,
                                     email,
                                     mapHelper.getMarkerLatitude(),
                                     mapHelper.getMarkerLongitude(),
