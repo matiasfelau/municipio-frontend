@@ -286,7 +286,7 @@ public class CrearDenuncia extends AppCompatActivity {
         fileUris.addAll(nuevos);
         bytesAdjuntos = total;
         if (faltaTamano) {
-            Toast.makeText(getApplicationContext(), "No se adjuntó un archivo porque no se pudo saber su tamaño.", Toast.LENGTH_LONG).show();
+            Toast.makeText(getApplicationContext(), "Algún archivo no se adjuntó porque no se pudo saber su tamaño.", Toast.LENGTH_LONG).show();
         }
     }
 
