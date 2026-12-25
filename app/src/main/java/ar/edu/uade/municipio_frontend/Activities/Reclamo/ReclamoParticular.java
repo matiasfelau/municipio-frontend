@@ -288,7 +288,6 @@ public class ReclamoParticular extends AppCompatActivity {
                     }
                 })
                 .into(imageView);
-        //Picasso.get().load(url).into(imageView);
     }
 
     private void getFotos(int id) {
@@ -302,7 +301,6 @@ public class ReclamoParticular extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<String>> call, @NonNull Response<List<String>> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println("LAS FOTOS DAN" + response.code());
 
                     List<String> imageUrls = response.body();
                     assert imageUrls != null;
@@ -354,7 +352,6 @@ public class ReclamoParticular extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Reclamo> call, @NonNull Response<Reclamo> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println(response.code());
 
                     reclamo = response.body();
 
@@ -405,7 +402,6 @@ public class ReclamoParticular extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Sitio> call, @NonNull Response<Sitio> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println(response.code());
 
                     Sitio sitio = response.body();
 
@@ -456,9 +452,7 @@ public class ReclamoParticular extends AppCompatActivity {
         call.enqueue(new Callback<List<MovimientoReclamo>>() {
             @Override
             public void onResponse(@NonNull Call<List<MovimientoReclamo>> call, @NonNull Response<List<MovimientoReclamo>> response) {
-                System.out.println("BRODA UAHHH");
                 if (response.code() == 200) {//este created
-                    System.out.println("SI ENTRA");
                     assert response.body() != null;
                     for (MovimientoReclamo movimientoReclamo : response.body()) {
                         addItem(movimientoReclamo);

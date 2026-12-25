@@ -97,6 +97,5 @@ public class AdapterPublicacion  extends ArrayAdapter<Publicacion> {
                     }
                 })
                 .into(imageView);
-        //Picasso.get().load(url).into(imageView);
     }
 }

@@ -187,7 +187,6 @@ public class Template extends AppCompatActivity {
         call.enqueue(new Callback<Void>() {
             @Override
             public void onResponse(@androidx.annotation.NonNull Call<Void> call, @androidx.annotation.NonNull Response<Void> response) {
-                System.out.println("Salió bien mandar el token del dispositivo");
 
 
             }

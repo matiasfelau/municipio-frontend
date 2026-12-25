@@ -344,7 +344,6 @@ public class CrearComercio extends AppCompatActivity {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         List<String> imagenes = new ArrayList<>();
                         for (Uri uri : imageUris) {
-                            System.out.println(uri);
                             imagenes.add(convertImageToBase64(uri));
                         }
                         Comercio comercio = new Comercio(
@@ -426,7 +425,6 @@ public class CrearComercio extends AppCompatActivity {
         call.enqueue(new Callback<Comercio>() {
             @Override
             public void onResponse(@NonNull Call<Comercio> call, @NonNull Response<Comercio> response) {
-                System.out.println("CREAR COMERCIO");
 
                 if (response.code() == 201) {
 

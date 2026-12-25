@@ -272,7 +272,6 @@ public class VerComercio extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Comercio>> call, @NonNull Response<List<Comercio>> response) {
                 if (response.code()==200){
-                    System.out.println("si");
                     assert response.body() != null;
                     for (Comercio comercio: response.body()) {
                         adapterComercio.add(comercio);

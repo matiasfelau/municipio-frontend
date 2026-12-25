@@ -148,7 +148,6 @@ public class DenunciaParticular extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Denuncia> call, @NonNull Response<Denuncia> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println(response.code());
 
                     denuncia = response.body();
 
@@ -193,7 +192,6 @@ public class DenunciaParticular extends AppCompatActivity {
 
         DenunciaService denunciaService = retrofit.create(DenunciaService.class);
 
-        System.out.println("BUSCANDO DENUNCIADO...");
 
         Call<Denunciado> call = denunciaService.getDenunciado(id, "Bearer " + autenticacion.getToken());
 
@@ -201,7 +199,6 @@ public class DenunciaParticular extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Denunciado> call, @NonNull Response<Denunciado> response) {
                 if (response.code() == 200) {//este OK
-                    System.out.println("DENUNCIADO ENCONTRADO...");
                     if(response.body() != null){
                         denunciado.setText(response.body().getDenunciado());
                     }else{
@@ -288,7 +285,6 @@ public class DenunciaParticular extends AppCompatActivity {
 
                     @Override
                     public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
-                        System.out.println("Imagen cargada exitosamente");
                         return false;
                     }
                 })
@@ -305,7 +301,6 @@ public class DenunciaParticular extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<String>> call, @NonNull Response<List<String>> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println("LAS FOTOS DAN" + response.code());
 
                     List<String> imageUrls = response.body();
                     assert imageUrls != null;
@@ -352,7 +347,6 @@ public class DenunciaParticular extends AppCompatActivity {
         call.enqueue(new Callback<List<MovimientoDenuncia>>() {
             @Override
             public void onResponse(@NonNull Call<List<MovimientoDenuncia>> call, @NonNull Response<List<MovimientoDenuncia>> response) {
-                System.out.println("Llamando a movimientos");
                 if (response.code() == 200) {//este created
 
                     assert response.body() != null;

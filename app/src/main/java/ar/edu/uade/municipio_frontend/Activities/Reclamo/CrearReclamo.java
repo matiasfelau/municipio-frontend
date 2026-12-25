@@ -403,7 +403,6 @@ public class CrearReclamo extends AppCompatActivity {
         map.setMultiTouchControls(true);
 
         marker = new Marker(map);
-        System.out.println(marker);
         if (marker!=null) {
             checkPermissions();
         }
@@ -447,7 +446,6 @@ public class CrearReclamo extends AppCompatActivity {
         List<MultipartBody.Part> parts = new ArrayList<>();
         for (Uri uri : imageUris) {
             File file = new File(getRealPathFromURI(uri));
-            System.out.println(file);
             RequestBody requestFile = RequestBody.Companion.create(file, MediaType.parse("multipart/form-data"));
             MultipartBody.Part body = MultipartBody.Part.createFormData("images", file.getName(), requestFile);
             parts.add(body);
@@ -630,7 +628,6 @@ public class CrearReclamo extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Desperfecto>> call, @NonNull Response<List<Desperfecto>> response) {
                 if (response.code() == 200) {//este ok
-                    System.out.println("EL RESULTADO ES:"+response.code());
                     assert response.body() != null;
                     List<Desperfecto> ss = response.body();
                     for (Desperfecto s : ss) {
@@ -707,7 +704,6 @@ public class CrearReclamo extends AppCompatActivity {
         if (!granted) {
             ActivityCompat.requestPermissions(this, permissions, 1);
         }
-        System.out.println("permisos confirmados");
         showCurrentLocation();
 
     }
@@ -744,7 +740,6 @@ public class CrearReclamo extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Sitio>> call, @NonNull Response<List<Sitio>> response) {
                 if (response.code() == 200) {//este ok
-                    System.out.println(response.code());
                     assert response.body() != null;
                     List<Sitio> ss = response.body();
                     for (Sitio s : ss) {
@@ -786,36 +781,13 @@ public class CrearReclamo extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Reclamo> call, @NonNull Response<Reclamo> response) {
                 if (response.code() == 201) {//este created
-                    System.out.println(response.code());
                     Reclamo reclamo = response.body();
                     assert reclamo != null;
-                    System.out.println(reclamo.getIdReclamo());
 
-                    for (Uri s : imageUris) {
-                        System.out.println(s);
-                    }
                     String message = "El ID del reclamo es: " + reclamo.getIdReclamo();
                     showSnackbarAndWait(message,reclamo.getIdReclamo(), true, this::navigateToVerReclamos);
 
                     uploadImages(reclamo.getIdReclamo(), imageUris);
-
-                    /*
-                    Intent nuevaActividad = new Intent(CrearReclamo.this, VerReclamos.class);
-
-
-                    if (Objects.equals(getIntent().getStringExtra("USUARIO"), "VECINO")) {
-                        nuevaActividad.putExtra("documento", getIntent().getStringExtra("documento"));
-
-                    } else if (Objects.equals(getIntent().getStringExtra("USUARIO"), "EMPLEADO")) {
-                        nuevaActividad.putExtra("legajo", getIntent().getStringExtra("legajo"));
-
-                    }
-
-                    nuevaActividad.putExtra("token", getIntent().getStringExtra("token"));
-
-                    nuevaActividad.putExtra("USUARIO", getIntent().getStringExtra("USUARIO"));
-
-                    startActivity(nuevaActividad);*/
 
                 } else if (response.code() == 400) {//este? badrequest?
                     System.out.println(response.code());
@@ -923,7 +895,7 @@ public class CrearReclamo extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<Integer> call, @NonNull Throwable t) {
-                System.out.println("no funciona");
+                System.out.println(t);
             }
         });
     }
@@ -949,7 +921,7 @@ public class CrearReclamo extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<Integer> call, @NonNull Throwable t) {
-                System.out.println("no funciona");
+                System.out.println(t);
             }
         });
     }

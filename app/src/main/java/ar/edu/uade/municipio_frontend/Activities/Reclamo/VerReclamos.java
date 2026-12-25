@@ -671,7 +671,6 @@ public class VerReclamos extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Sector>> call, @NonNull Response<List<Sector>> response) {
                 if (response.code()==200){//este ok
-                    System.out.println(response.code());
                     assert response.body() != null;
                     List<Sector> ss = response.body();
                     for (Sector s: ss) {

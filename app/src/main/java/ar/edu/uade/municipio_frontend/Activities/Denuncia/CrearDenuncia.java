@@ -75,7 +75,6 @@ public class CrearDenuncia extends AppCompatActivity {
                         for (int i = 0; i < count; i++) {
                             Uri fileUri = data.getClipData().getItemAt(i).getUri();
                             fileUris.add(fileUri);
-                            System.out.println(fileUri);
                         }
                     }else if (data.getData() != null) {
                         Uri fileUri = data.getData();
@@ -95,30 +94,6 @@ public class CrearDenuncia extends AppCompatActivity {
     private CheckBox confirmacionResponsabilidad;
     private Button botonGenerar;
     private Autenticacion autenticacion;
-
-    /*
-    private final ActivityResultLauncher<Intent> galleryLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            new ActivityResultCallback<ActivityResult>() {
-                @Override
-                public void onActivityResult(ActivityResult result) {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                        ClipData clipData = result.getData().getClipData();
-
-                        if (clipData != null) {
-                            for (int i = 0; i < clipData.getItemCount(); i++) {
-                                imageUris.add(clipData.getItemAt(i).getUri());
-
-                            }
-                        } else {
-                            Uri selectedImage = result.getData().getData();
-
-                            imageUris.add(selectedImage);
-
-                        }
-                    }
-                }
-            });*/
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -201,7 +176,6 @@ public class CrearDenuncia extends AppCompatActivity {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
 
                         for(Uri uri: fileUris){
-                            System.out.println(uri);
                             fileStrings.add(convertFileToBase64(uri));
                         }
 
@@ -225,7 +199,6 @@ public class CrearDenuncia extends AppCompatActivity {
                                         )));
 
                             } else if (tipoDenuncia.getSelectedItem().equals("COMERCIO")) {
-                                System.out.println("GENERADO DE DENUNCIA DE COMERCIO");
                                 generarDenunciaComercio(new ContainerDenunciaComercio(
                                         new Denuncia(
                                                 null,
@@ -243,22 +216,8 @@ public class CrearDenuncia extends AppCompatActivity {
                                         )));
 
                             }
-                            return "Resultado de la primera tarea";
-                        }, executor).thenApply(result1 -> {
-                            // Puedes usar el resultado de la primera tarea aquí
-                            System.out.println(result1);
-
-                            // Segunda tarea
-                            try {
-                                Thread.sleep(1000); // Simulando una tarea de 1 segundo
-                            } catch (InterruptedException e) {
-                                e.printStackTrace();
-                            }
-                            return "Resultado de la segunda tarea";
-                        }).thenAccept(result2 -> {
-                            // Puedes usar el resultado de la segunda tarea aquí
-                            System.out.println(result2);
-                        }).exceptionally(ex -> {
+                            return null;
+                        }, executor).exceptionally(ex -> {
                             // Manejo de errores
                             ex.printStackTrace();
                             return null;
@@ -310,7 +269,6 @@ public class CrearDenuncia extends AppCompatActivity {
         call.enqueue(new Callback<Denuncia>() {
             @Override
             public void onResponse(@NonNull Call<Denuncia> call, @NonNull Response<Denuncia> response) {
-                System.out.println("DENUNCIA VECINO GENERADA");
 
                 try {
                     assert response.body() != null;
@@ -322,7 +280,6 @@ public class CrearDenuncia extends AppCompatActivity {
                 }
 
                 if (response.code() == 200) {
-                    System.out.println(response.code());
 
                 } else if (response.code() == 400) {
                     System.out.println(response.code());
@@ -399,7 +356,6 @@ public class CrearDenuncia extends AppCompatActivity {
         call.enqueue(new Callback<Denuncia>() {
             @Override
             public void onResponse(@NonNull Call<Denuncia> call, @NonNull Response<Denuncia> response) {
-                System.out.println("DENUNCIA COMERCIO GENERADA");
 
                 assert response.body() != null;
                 Toast.makeText(getApplicationContext(), "El ID de la denuncia es:"+ response.body().getIdDenuncia(), Toast.LENGTH_LONG).show();
@@ -415,7 +371,6 @@ public class CrearDenuncia extends AppCompatActivity {
                 startActivity(nuevaActividad);
 
                 if (response.code() == 200) {
-                    System.out.println(response.code());
 
                 } else if (response.code() == 400) {
                     System.out.println(response.code());
@@ -442,44 +397,6 @@ public class CrearDenuncia extends AppCompatActivity {
             }
         });
     }
-
-    /*
-    private void uploadImages(Integer idReclamo, List<Uri> imageUris) {
-
-
-        List<MultipartBody.Part> parts = new ArrayList<>();
-        for (Uri uri : imageUris) {
-            File file = new File(getRealPathFromURI(uri));
-            RequestBody requestFile = RequestBody.Companion.create(file, MediaType.parse("multipart/form-data"));
-            MultipartBody.Part body = MultipartBody.Part.createFormData("images", file.getName(), requestFile);
-            parts.add(body);
-        }
-
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("http://10.0.2.2:8080/")
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-
-        ApiService service = retrofit.create(ApiService.class);
-
-        Call<ResponseBody> call = service.uploadImages(idReclamo, parts);
-        call.enqueue(new Callback<ResponseBody>() {
-            @Override
-            public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
-                if (response.isSuccessful()) {
-                    // Imágenes subidas exitosamente
-                } else {
-                    // Error al subir las imágenes
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
-                System.out.println(t);
-            }
-        });
-    }
-    */
 
     private void checkPermissions() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)

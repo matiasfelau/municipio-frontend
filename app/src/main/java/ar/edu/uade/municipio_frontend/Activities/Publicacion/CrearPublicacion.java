@@ -159,7 +159,6 @@ public class CrearPublicacion extends AppCompatActivity {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         List<String> imagenes = new ArrayList<>();
                         for (Uri uri : imageUris) {
-                            System.out.println(uri);
                             imagenes.add(convertImageToBase64(uri));
                         }
 

@@ -164,6 +164,5 @@ public class ProfesionalParticular extends AppCompatActivity {
                     }
                 })
                 .into(imageView);
-        //Picasso.get().load(url).into(imageView);
     }
 }

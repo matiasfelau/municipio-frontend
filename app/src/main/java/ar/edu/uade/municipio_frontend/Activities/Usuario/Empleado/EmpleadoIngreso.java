@@ -142,28 +142,6 @@ public class EmpleadoIngreso extends AppCompatActivity {
             public void onResponse(@NonNull Call<Token> call, @NonNull Response<Token> response) {
                 if (response.body() != null) {
                     buscar(empleado.getLegajo(), empleado.getPassword(), response.body());
-                    System.out.println("EMPLEADO RECONOCIDO ...");
-
-                    Empleado e = helper.getEmpleadoByLegajo(empleado.getLegajo());
-
-                    /*
-                    System.out.println(e.toString());
-
-                    Intent nuevaActividad = new Intent(EmpleadoIngreso.this, VerReclamos.class);
-
-                    nuevaActividad.putExtra("legajo", e.getLegajo());
-
-                    nuevaActividad.putExtra("documento", e.getDocumento());
-
-                    nuevaActividad.putExtra("token", response.body().getToken());
-
-                    nuevaActividad.putExtra("from", "EmpleadoIngreso");
-
-                    nuevaActividad.putExtra("USUARIO", "EMPLEADO");
-
-                    startActivity(nuevaActividad);
-
-                     */
 
                 } else {
                     avisoDatosIncorrectos.setVisibility(View.VISIBLE);

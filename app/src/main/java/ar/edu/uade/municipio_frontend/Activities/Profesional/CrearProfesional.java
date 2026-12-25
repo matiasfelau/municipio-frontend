@@ -388,7 +388,6 @@ public class CrearProfesional extends AppCompatActivity {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             List<String> imagenes = new ArrayList<>();
                             for (Uri uri : imageUris) {
-                                System.out.println(uri);
                                 imagenes.add(convertImageToBase64(uri));
                             }
                             Profesional profesional = new Profesional(
@@ -465,7 +464,6 @@ public class CrearProfesional extends AppCompatActivity {
         call.enqueue(new Callback<Profesional>() {
             @Override
             public void onResponse(@NonNull Call<Profesional> call, @NonNull Response<Profesional> response) {
-                System.out.println("CREAR PROFESIONAL");
 
                 if (response.code() == 201) {
 
@@ -521,11 +519,9 @@ public class CrearProfesional extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Sector>> call, @NonNull Response<List<Sector>> response) {
                 if (response.code() == 200) {//este ok
-                    System.out.println("EL RESULTADO ES:"+response.code());
                     assert response.body() != null;
                     List<Sector> sectores = response.body();
                     for (Sector sector : sectores) {
-                        System.out.println(sector.getDescripcion());
                         rubros.add(sector.getDescripcion());
                     }
                     adapterRubros.notifyDataSetChanged();
