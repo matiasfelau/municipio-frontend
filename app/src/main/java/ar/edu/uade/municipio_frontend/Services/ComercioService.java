@@ -8,6 +8,7 @@ import ar.edu.uade.municipio_frontend.Models.Comercio;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
@@ -25,7 +26,7 @@ public interface ComercioService {
     Call<Comercio> getComercio(@Path("id") int id, @Body Autenticacion autenticacion);
 
     @GET(API_ROUTE + "/fotos" + "/{idComercio}")
-    Call<List<String>> getFotos(@Path("idComercio") Integer idComercio);
+    Call<List<String>> getFotos(@Path("idComercio") Integer idComercio, @Header("Authorization") String autorizacion);
 
     @POST(API_ROUTE + "/nuevo")
     Call<Comercio> nuevoComercio(@Body AutenticacionComercio autenticacionComercio);

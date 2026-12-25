@@ -9,6 +9,7 @@ import ar.edu.uade.municipio_frontend.Models.Sitio;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
@@ -23,5 +24,5 @@ public interface SitioService {
     Call<Integer> nuevoSitio(@Body AutenticacionSitio autenticacionSitio);
 
     @GET(API_ROUTE+"/particular"+"/{idSitio}")
-    Call<Sitio> getSitio(@Path("idSitio") Integer idSitio);
+    Call<Sitio> getSitio(@Path("idSitio") Integer idSitio, @Header("Authorization") String autorizacion);
 }

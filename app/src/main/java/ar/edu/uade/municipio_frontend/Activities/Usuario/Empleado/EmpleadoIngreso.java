@@ -184,7 +184,7 @@ public class EmpleadoIngreso extends AppCompatActivity {
 
         EmpleadoService empleadoService = retrofit.create(EmpleadoService.class);
 
-        Call<Empleado> call = empleadoService.getPerfil(legajo);
+        Call<Empleado> call = empleadoService.getPerfil(legajo, "Bearer " + token.getToken());
 
         call.enqueue(new Callback<Empleado>() {
             @Override

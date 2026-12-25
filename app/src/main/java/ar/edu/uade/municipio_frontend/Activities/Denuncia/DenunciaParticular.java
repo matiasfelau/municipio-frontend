@@ -197,7 +197,7 @@ public class DenunciaParticular extends AppCompatActivity {
 
         System.out.println("BUSCANDO DENUNCIADO...");
 
-        Call<Denunciado> call = denunciaService.getDenunciado(id);
+        Call<Denunciado> call = denunciaService.getDenunciado(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<Denunciado>() {
             @Override
@@ -302,7 +302,7 @@ public class DenunciaParticular extends AppCompatActivity {
 
         DenunciaService denunciaService = retrofit.create(DenunciaService.class);
 
-        Call<List<String>> call = denunciaService.getFotos(id);
+        Call<List<String>> call = denunciaService.getFotos(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<List<String>>() {
             @Override
@@ -351,7 +351,7 @@ public class DenunciaParticular extends AppCompatActivity {
 
             DenunciaService denunciaService = retrofit.create(DenunciaService.class);
 
-        Call<List<MovimientoDenuncia>> call = denunciaService.getMovimientos(id);
+        Call<List<MovimientoDenuncia>> call = denunciaService.getMovimientos(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<List<MovimientoDenuncia>>() {
             @Override

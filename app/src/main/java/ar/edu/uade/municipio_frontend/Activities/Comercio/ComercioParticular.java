@@ -200,7 +200,7 @@ public class ComercioParticular extends AppCompatActivity {
 
         ComercioService comercioService = retrofit.create(ComercioService.class);
 
-        Call<List<String>> call = comercioService.getFotos(id);
+        Call<List<String>> call = comercioService.getFotos(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<List<String>>() {
             @Override

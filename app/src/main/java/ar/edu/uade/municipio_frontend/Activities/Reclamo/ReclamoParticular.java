@@ -296,7 +296,7 @@ public class ReclamoParticular extends AppCompatActivity {
 
         ReclamoService reclamoService = retrofit.create(ReclamoService.class);
 
-        Call<List<String>> call = reclamoService.getFotos(id);
+        Call<List<String>> call = reclamoService.getFotos(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<List<String>>() {
             @Override
@@ -402,7 +402,7 @@ public class ReclamoParticular extends AppCompatActivity {
 
         SitioService sitioService = retrofit.create(SitioService.class);
 
-        Call<Sitio> call = sitioService.getSitio(id);
+        Call<Sitio> call = sitioService.getSitio(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<Sitio>() {
             @Override
@@ -454,7 +454,7 @@ public class ReclamoParticular extends AppCompatActivity {
 
         ReclamoService reclamoService = retrofit.create(ReclamoService.class);
 
-        Call<List<MovimientoReclamo>> call = reclamoService.getMovimientos(id);
+        Call<List<MovimientoReclamo>> call = reclamoService.getMovimientos(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<List<MovimientoReclamo>>() {
             @Override
