@@ -174,7 +174,7 @@ public class VecinoIngreso extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Token> call, @NonNull Response<Token> response) {
                 if (response.body() != null) {
-                    buscar(credencialVecino.getDocumento(), response.body().getToken());
+                    buscar(credencialVecino.getDocumento(), credencialVecino.getPassword(), response.body().getToken());
                     verificar(credencialVecino.getDocumento(), response.body().getToken());
                 } else {
                     avisoDatosIncorrectos.setVisibility(View.VISIBLE);
@@ -189,7 +189,7 @@ public class VecinoIngreso extends AppCompatActivity {
 
     }
 
-    private void buscar(String documento, String token) {
+    private void buscar(String documento, String password, String token) {
         Retrofit retrofit = new Retrofit.Builder().baseUrl("http://10.0.2.2:8080/").addConverterFactory(GsonConverterFactory.create()).build();
 
         VecinoService vecinoService = retrofit.create(VecinoService.class);
@@ -200,7 +200,10 @@ public class VecinoIngreso extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Vecino> call, @NonNull Response<Vecino> response) {
                 if (response.body() != null) {
-                    helper.saveVecino(response.body());
+                    Vecino vecino = response.body();
+                    vecino.setPassword(password);
+                    helper.deleteVecinos();
+                    helper.saveVecino(vecino);
 
                 }
             }

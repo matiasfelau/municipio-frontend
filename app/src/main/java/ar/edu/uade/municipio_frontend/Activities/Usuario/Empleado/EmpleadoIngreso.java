@@ -141,7 +141,7 @@ public class EmpleadoIngreso extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Token> call, @NonNull Response<Token> response) {
                 if (response.body() != null) {
-                    buscar(empleado.getLegajo(), response.body());
+                    buscar(empleado.getLegajo(), empleado.getPassword(), response.body());
                     System.out.println("EMPLEADO RECONOCIDO ...");
 
                     Empleado e = helper.getEmpleadoByLegajo(empleado.getLegajo());
@@ -179,7 +179,7 @@ public class EmpleadoIngreso extends AppCompatActivity {
 
     }
 
-    private void buscar(int legajo, Token token) {
+    private void buscar(int legajo, String password, Token token) {
         Retrofit retrofit = new Retrofit.Builder().baseUrl("http://10.0.2.2:8080/").addConverterFactory(GsonConverterFactory.create()).build();
 
         EmpleadoService empleadoService = retrofit.create(EmpleadoService.class);
@@ -190,7 +190,10 @@ public class EmpleadoIngreso extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Empleado> call, @NonNull Response<Empleado> response) {
                 if (response.body() != null) {
-                    helper.saveEmpleado(response.body());
+                    Empleado perfil = response.body();
+                    perfil.setPassword(password);
+                    helper.deleteEmpleados();
+                    helper.saveEmpleado(perfil);
 
                     Intent nuevaActividad = new Intent(EmpleadoIngreso.this, VerReclamos.class);
 
