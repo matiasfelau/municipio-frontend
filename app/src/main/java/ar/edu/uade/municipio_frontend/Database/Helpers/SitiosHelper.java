@@ -79,8 +79,8 @@ public class SitiosHelper extends SQLiteOpenHelper {
         return sitios;
     }
 
-    public void deleteSitios(){
-        SQLiteDatabase db =getWritableDatabase();
-        db.delete(DataContract.SitiosEntry.TABLE_NAME,null, null);
+    public void deleteSitio(String idPreliminar){
+        getWritableDatabase().delete(DataContract.SitiosEntry.TABLE_NAME,
+                DataContract.SitiosEntry.IDPRELIMINAR + " = ?", new String[]{idPreliminar});
     }
 }
