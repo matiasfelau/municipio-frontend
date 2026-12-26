@@ -72,7 +72,6 @@ Para probar el registro: DNI `32333444`, DNI `33444555` o pasaporte `AAA123456`.
 
 ## Limitaciones
 
-- **Salir desde Denuncias o Comercios no cierra la sesión.** Se abre el ingreso, pero la sesión queda guardada: al volver a abrir la app se entra otra vez con ese vecino, incluso si después ingresó un inspector. Salir desde Reclamos, Profesionales o Publicaciones sí la cierra.
 - La dirección del servidor, `10.0.2.2:8080`, está escrita en el código y solo sirve en el emulador.
 - La comunicación es por HTTP, sin cifrar.
 - La contraseña queda en texto plano en el dispositivo, para volver a entrar sin escribirla.
@@ -87,7 +86,6 @@ Para probar el registro: DNI `32333444`, DNI `33444555` o pasaporte `AAA123456`.
 - Si el alta de un comercio o de un profesional no llega a hacerse (le falta el nombre, el correo no es válido, el servidor la rechaza o no hay red), no se muestra ningún aviso. Una denuncia enviada sin red tampoco avisa.
 - Al crear un reclamo o denunciar a un vecino, la pantalla sigue abierta con el aviso del ID y volver a enviar crea otro. El aviso no se descarta deslizándolo: a la lista se va con «Copiar ID», que la abre dos veces, así que el primer «atrás» parece no hacer nada.
 - Si se gira el teléfono mientras está ese aviso, se pierde y el formulario queda cargado, aunque el envío ya se hizo.
-- El aviso de una denuncia nueva dice «El ID del reclamo es».
 - Si al dar un alta se concede solo la ubicación aproximada, el mapa de esa pantalla no se centra en el dispositivo.
 - En el detalle de un comercio o de un profesional, tocar el mapa mueve el marcador, sin guardar nada.
 - Los PDF adjuntos se abren con el visor de Google, así que necesitan un servidor accesible desde internet.
