@@ -60,12 +60,14 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import ar.edu.uade.municipio_frontend.Database.Helpers.EmpleadoHelper;
 import ar.edu.uade.municipio_frontend.Database.Helpers.ReclamosHelper;
 import ar.edu.uade.municipio_frontend.Database.Helpers.SitiosHelper;
 import ar.edu.uade.municipio_frontend.Models.Autenticacion;
 import ar.edu.uade.municipio_frontend.Models.AutenticacionReclamo;
 import ar.edu.uade.municipio_frontend.Models.AutenticacionSitio;
 import ar.edu.uade.municipio_frontend.Models.Desperfecto;
+import ar.edu.uade.municipio_frontend.Models.Empleado;
 import ar.edu.uade.municipio_frontend.Models.Reclamo;
 import ar.edu.uade.municipio_frontend.Models.Sitio;
 import ar.edu.uade.municipio_frontend.R;
@@ -319,7 +321,7 @@ public class CrearReclamo extends AppCompatActivity {
                     sitio = new Sitio(
                             BigDecimal.valueOf(marker.getPosition().getLatitude()),
                             BigDecimal.valueOf(marker.getPosition().getLongitude()),
-                            "Sitio creado por el usuario" + getIntent().getStringExtra("documento")
+                            "Sitio creado por el usuario" + documentoEnSesion()
                     );
 
 
@@ -348,7 +350,7 @@ public class CrearReclamo extends AppCompatActivity {
                     Reclamo reclamo = new Reclamo(
                             descripcionReclamo.getText().toString(),
                             "Nuevo",
-                            getIntent().getStringExtra("documento"),
+                            documentoEnSesion(),
                             sitio.getIdSitio(),
                             desperfecto.getIdDesperfecto()
                     );
@@ -509,7 +511,7 @@ public class CrearReclamo extends AppCompatActivity {
                 Reclamo reclamo = new Reclamo(
                         descripcionReclamo.getText().toString(),
                         "Nuevo",
-                        getIntent().getStringExtra("documento"),
+                        documentoEnSesion(),
                         desperfecto.getIdDesperfecto(),
                         idPreliminar(uuid)
                 );
@@ -854,7 +856,7 @@ public class CrearReclamo extends AppCompatActivity {
                     Reclamo reclamo = new Reclamo(
                             descripcionReclamo.getText().toString(),
                             "Nuevo",
-                            getIntent().getStringExtra("documento"),
+                            documentoEnSesion(),
                             sitio.getIdSitio(),
                             desperfecto.getIdDesperfecto()
                     );
@@ -872,7 +874,7 @@ public class CrearReclamo extends AppCompatActivity {
         });
     }
     private void enviarPendientes() {
-        String documento = getIntent().getStringExtra("documento");
+        String documento = documentoEnSesion();
         for (Reclamo reclamo : helperReclamo.getReclamos()) {
             String id = reclamo.getIdPreliminar();
             if (esDeLaSesion(reclamo, documento) && enviosEnCurso.add(id)) {
@@ -971,5 +973,17 @@ public class CrearReclamo extends AppCompatActivity {
         // Los reclamos guardados por versiones anteriores no tienen el tipo en el id.
         boolean mismoTipo = !id.contains("-") || id.startsWith(getIntent().getStringExtra("USUARIO") + "-");
         return mismoTipo && documento != null && reclamo.getDocumento().trim().equalsIgnoreCase(documento.trim());
+    }
+
+    // El inspector pierde el documento al volver de esta pantalla a la lista: se usa el que se guardó al ingresar.
+    private String documentoEnSesion() {
+        String documento = getIntent().getStringExtra("documento");
+        if (documento == null && Objects.equals(getIntent().getStringExtra("USUARIO"), "EMPLEADO")) {
+            List<Empleado> empleados = new EmpleadoHelper(this).getEmpleados();
+            if (!empleados.isEmpty()) {
+                documento = empleados.get(0).getDocumento();
+            }
+        }
+        return documento;
     }
 }
