@@ -165,6 +165,7 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(VerPublicacionesInvitado.this, InvitadoIngreso.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
             }
         });
@@ -216,6 +217,7 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
 
         nuevaActividad.putExtra("from", "VerPublicacionesInvitado");
 
+        nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(nuevaActividad);
     }
 

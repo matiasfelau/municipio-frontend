@@ -518,6 +518,7 @@ public class VerReclamos extends AppCompatActivity {
             Intent nuevaActividad = new Intent(VerReclamos.this, VecinoIngreso.class);
             nuevaActividad.putExtra("ingresado", false);
             nuevaActividad.putExtra("from", "VerReclamos");
+            nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(nuevaActividad);
         } catch (Exception e2) {
             try {
@@ -526,6 +527,7 @@ public class VerReclamos extends AppCompatActivity {
                 Intent nuevaActividad = new Intent(VerReclamos.this, EmpleadoIngreso.class);
                 nuevaActividad.putExtra("ingresado", false);
                 nuevaActividad.putExtra("from", "VerReclamos");
+                nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(nuevaActividad);
             } catch (Exception e3) {
                 try {
@@ -534,11 +536,13 @@ public class VerReclamos extends AppCompatActivity {
                     Intent nuevaActividad = new Intent(VerReclamos.this, InvitadoIngreso.class);
                     nuevaActividad.putExtra("ingresado", false);
                     nuevaActividad.putExtra("from", "VerReclamos");
+                    nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(nuevaActividad);
                 } catch (Exception e4) {
                     Intent nuevaActividad = new Intent(VerReclamos.this, VecinoIngreso.class);
                     nuevaActividad.putExtra("ingresado", false);
                     nuevaActividad.putExtra("from", "VerReclamos");
+                    nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(nuevaActividad);
                 }
             }
