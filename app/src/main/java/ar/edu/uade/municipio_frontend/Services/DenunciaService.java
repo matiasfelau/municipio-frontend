@@ -14,6 +14,7 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Part;
@@ -33,9 +34,9 @@ public interface DenunciaService {
     @POST(API_ROUTE+"/nueva-denuncia-comercio")
     Call<Denuncia> nuevaDenunciaComercio(@Body AutenticacionDenunciaComercio autenticacionDenunciaComercio);
     @GET(API_ROUTE+"/denunciado/{id}")
-    Call<Denunciado> getDenunciado(@Path("id") int id);
+    Call<Denunciado> getDenunciado(@Path("id") int id, @Header("Authorization") String autorizacion);
     @GET(API_ROUTE+"/fotos"+"/{idDenuncia}")
-    Call<List<String>> getFotos(@Path("idDenuncia") Integer idDenuncia);
+    Call<List<String>> getFotos(@Path("idDenuncia") Integer idDenuncia, @Header("Authorization") String autorizacion);
     @GET(API_ROUTE+"/movimientos"+"/{idDenuncia}")
-    Call<List<MovimientoDenuncia>> getMovimientos(@Path("idDenuncia") Integer idDenuncia);
+    Call<List<MovimientoDenuncia>> getMovimientos(@Path("idDenuncia") Integer idDenuncia, @Header("Authorization") String autorizacion);
 }

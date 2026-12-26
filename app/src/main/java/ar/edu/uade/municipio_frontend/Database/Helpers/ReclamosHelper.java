@@ -1,6 +1,7 @@
 package ar.edu.uade.municipio_frontend.Database.Helpers;
 
 import android.annotation.SuppressLint;
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -65,9 +66,15 @@ public class ReclamosHelper extends SQLiteOpenHelper {
         return reclamos;
     }
 
-    public void deleteReclamos(){
-        SQLiteDatabase db = getWritableDatabase();
+    public void saveIdSitio(String idPreliminar, int idSitio){
+        ContentValues values = new ContentValues();
+        values.put(DataContract.ReclamosEntry.IDSITIO, idSitio);
+        getWritableDatabase().update(DataContract.ReclamosEntry.TABLE_NAME, values,
+                DataContract.ReclamosEntry.IDPRELIMINAR + " = ?", new String[]{idPreliminar});
+    }
 
-        db.delete(DataContract.ReclamosEntry.TABLE_NAME, null, null);
+    public void deleteReclamo(String idPreliminar){
+        getWritableDatabase().delete(DataContract.ReclamosEntry.TABLE_NAME,
+                DataContract.ReclamosEntry.IDPRELIMINAR + " = ?", new String[]{idPreliminar});
     }
 }

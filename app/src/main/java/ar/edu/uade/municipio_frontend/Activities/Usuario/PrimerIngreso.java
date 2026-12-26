@@ -99,7 +99,7 @@ public class PrimerIngreso extends AppCompatActivity {
 
         CredencialVecinoService credencialVecinoService = retrofit.create(CredencialVecinoService.class);
 
-        Call<Boolean> call = credencialVecinoService.modificarPassword(credencialVecino);
+        Call<Boolean> call = credencialVecinoService.modificarPassword(credencialVecino, "Bearer " + getIntent().getStringExtra("token"));
 
         call.enqueue(new Callback<Boolean>() {
             @Override

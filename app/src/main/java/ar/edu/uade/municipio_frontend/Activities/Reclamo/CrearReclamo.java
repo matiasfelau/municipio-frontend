@@ -40,6 +40,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -54,16 +55,20 @@ import org.osmdroid.views.overlay.Marker;
 import java.io.File;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
+import ar.edu.uade.municipio_frontend.Database.Helpers.EmpleadoHelper;
 import ar.edu.uade.municipio_frontend.Database.Helpers.ReclamosHelper;
 import ar.edu.uade.municipio_frontend.Database.Helpers.SitiosHelper;
 import ar.edu.uade.municipio_frontend.Models.Autenticacion;
 import ar.edu.uade.municipio_frontend.Models.AutenticacionReclamo;
 import ar.edu.uade.municipio_frontend.Models.AutenticacionSitio;
 import ar.edu.uade.municipio_frontend.Models.Desperfecto;
+import ar.edu.uade.municipio_frontend.Models.Empleado;
 import ar.edu.uade.municipio_frontend.Models.Reclamo;
 import ar.edu.uade.municipio_frontend.Models.Sitio;
 import ar.edu.uade.municipio_frontend.R;
@@ -82,6 +87,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class CrearReclamo extends AppCompatActivity {
+    // Reclamos guardados que se están enviando. Es estática para que sobreviva si la pantalla se vuelve a crear.
+    private static final Set<String> enviosEnCurso = new HashSet<>();
+
     private SitiosHelper helperSitio;
     private ReclamosHelper helperReclamo;
     Spinner dropdownSitio;
@@ -174,13 +182,6 @@ public class CrearReclamo extends AppCompatActivity {
             return insets;
         });
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 1);
-        }
-
-
         connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
 
         helperSitio = new SitiosHelper(this);
@@ -252,33 +253,7 @@ public class CrearReclamo extends AppCompatActivity {
         botonVolver = findViewById(R.id.botonVolver);
 
         if (recalculo()){
-            if(!helperReclamo.getReclamos().isEmpty()){
-                List<Reclamo> reclamos = helperReclamo.getReclamos();
-                Sitio sitio = null;
-                String idReclamoP;
-                for (Reclamo reclamo : reclamos){
-                    idReclamoP = reclamo.getIdPreliminar();
-                    sitio = helperSitio.getSitio(idReclamoP);
-                    if (sitio.getIdPreliminar()!=null) {
-                        sitio.setIdPreliminar(null);
-                        reclamo.setIdPreliminar(null);
-                        autenticacionSitio.setSitio(sitio);
-                        nuevoSitioLocal(autenticacionSitio, reclamo);
-                    }else {
-                        reclamo.setIdPreliminar(null);
-                        autenticacionReclamo.setReclamo(reclamo);
-                        nuevoReclamo(autenticacionReclamo);
-                    }
-                }
-                helperReclamo.deleteReclamos();
-                helperSitio.deleteSitios();
-            }
-        }
-
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 1);
+            enviarPendientes();
         }
 
         dropdownDesperfecto.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -341,13 +316,17 @@ public class CrearReclamo extends AppCompatActivity {
         buttonGenerar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (desperfectoObjeto.isEmpty() || (!checkBoxMapa.isChecked() && sitiosObjeto.isEmpty())) {
+                    Toast.makeText(getApplicationContext(), "No se cargaron las listas. Revisá la conexión y volvé a entrar.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 UUID uuid = UUID.randomUUID();
                 sitio = new Sitio();
                 if (checkBoxMapa.isChecked()) {
                     sitio = new Sitio(
                             BigDecimal.valueOf(marker.getPosition().getLatitude()),
                             BigDecimal.valueOf(marker.getPosition().getLongitude()),
-                            "Sitio creado por el usuario" + getIntent().getStringExtra("documento")
+                            "Sitio creado por el usuario" + documentoEnSesion()
                     );
 
 
@@ -376,7 +355,7 @@ public class CrearReclamo extends AppCompatActivity {
                     Reclamo reclamo = new Reclamo(
                             descripcionReclamo.getText().toString(),
                             "Nuevo",
-                            getIntent().getStringExtra("documento"),
+                            documentoEnSesion(),
                             sitio.getIdSitio(),
                             desperfecto.getIdDesperfecto()
                     );
@@ -403,7 +382,6 @@ public class CrearReclamo extends AppCompatActivity {
         map.setMultiTouchControls(true);
 
         marker = new Marker(map);
-        System.out.println(marker);
         if (marker!=null) {
             checkPermissions();
         }
@@ -447,7 +425,6 @@ public class CrearReclamo extends AppCompatActivity {
         List<MultipartBody.Part> parts = new ArrayList<>();
         for (Uri uri : imageUris) {
             File file = new File(getRealPathFromURI(uri));
-            System.out.println(file);
             RequestBody requestFile = RequestBody.Companion.create(file, MediaType.parse("multipart/form-data"));
             MultipartBody.Part body = MultipartBody.Part.createFormData("images", file.getName(), requestFile);
             parts.add(body);
@@ -460,7 +437,7 @@ public class CrearReclamo extends AppCompatActivity {
 
         ApiService service = retrofit.create(ApiService.class);
 
-        Call<ResponseBody> call = service.uploadImages(idReclamo, parts);
+        Call<ResponseBody> call = service.uploadImages(idReclamo, parts, "Bearer " + autenticacion.getToken());
         call.enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
@@ -515,6 +492,7 @@ public class CrearReclamo extends AppCompatActivity {
         btnAceptar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                dialog.dismiss();
                 nuevoSitio(autenticacionSitio);
             }
         });
@@ -524,7 +502,7 @@ public class CrearReclamo extends AppCompatActivity {
         btnCancelar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                sitio.setIdPreliminar(uuid.toString().substring(0,5));
+                sitio.setIdPreliminar(idPreliminar(uuid));
 
                 helperSitio.saveSitio(sitio);
 
@@ -539,12 +517,13 @@ public class CrearReclamo extends AppCompatActivity {
                 Reclamo reclamo = new Reclamo(
                         descripcionReclamo.getText().toString(),
                         "Nuevo",
-                        getIntent().getStringExtra("documento"),
+                        documentoEnSesion(),
                         desperfecto.getIdDesperfecto(),
-                        uuid.toString().substring(0,5)
+                        idPreliminar(uuid)
                 );
 
                 helperReclamo.saveReclamo(reclamo);
+                avisarSiHabiaFotos();
 
                 dialog.dismiss();
 
@@ -582,6 +561,7 @@ public class CrearReclamo extends AppCompatActivity {
         btnAceptar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                dialog.dismiss();
                 nuevoReclamo(autenticacionReclamo);
             }
         });
@@ -591,9 +571,10 @@ public class CrearReclamo extends AppCompatActivity {
         btnCancelar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                reclamo.setIdPreliminar(uuid.toString().substring(0,5));
+                reclamo.setIdPreliminar(idPreliminar(uuid));
 
                 helperReclamo.saveReclamo(reclamo);
+                avisarSiHabiaFotos();
 
                 dialog.dismiss();
 
@@ -630,7 +611,6 @@ public class CrearReclamo extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Desperfecto>> call, @NonNull Response<List<Desperfecto>> response) {
                 if (response.code() == 200) {//este ok
-                    System.out.println("EL RESULTADO ES:"+response.code());
                     assert response.body() != null;
                     List<Desperfecto> ss = response.body();
                     for (Desperfecto s : ss) {
@@ -707,7 +687,6 @@ public class CrearReclamo extends AppCompatActivity {
         if (!granted) {
             ActivityCompat.requestPermissions(this, permissions, 1);
         }
-        System.out.println("permisos confirmados");
         showCurrentLocation();
 
     }
@@ -744,7 +723,6 @@ public class CrearReclamo extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Sitio>> call, @NonNull Response<List<Sitio>> response) {
                 if (response.code() == 200) {//este ok
-                    System.out.println(response.code());
                     assert response.body() != null;
                     List<Sitio> ss = response.body();
                     for (Sitio s : ss) {
@@ -786,36 +764,13 @@ public class CrearReclamo extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Reclamo> call, @NonNull Response<Reclamo> response) {
                 if (response.code() == 201) {//este created
-                    System.out.println(response.code());
                     Reclamo reclamo = response.body();
                     assert reclamo != null;
-                    System.out.println(reclamo.getIdReclamo());
 
-                    for (Uri s : imageUris) {
-                        System.out.println(s);
-                    }
                     String message = "El ID del reclamo es: " + reclamo.getIdReclamo();
                     showSnackbarAndWait(message,reclamo.getIdReclamo(), true, this::navigateToVerReclamos);
 
                     uploadImages(reclamo.getIdReclamo(), imageUris);
-
-                    /*
-                    Intent nuevaActividad = new Intent(CrearReclamo.this, VerReclamos.class);
-
-
-                    if (Objects.equals(getIntent().getStringExtra("USUARIO"), "VECINO")) {
-                        nuevaActividad.putExtra("documento", getIntent().getStringExtra("documento"));
-
-                    } else if (Objects.equals(getIntent().getStringExtra("USUARIO"), "EMPLEADO")) {
-                        nuevaActividad.putExtra("legajo", getIntent().getStringExtra("legajo"));
-
-                    }
-
-                    nuevaActividad.putExtra("token", getIntent().getStringExtra("token"));
-
-                    nuevaActividad.putExtra("USUARIO", getIntent().getStringExtra("USUARIO"));
-
-                    startActivity(nuevaActividad);*/
 
                 } else if (response.code() == 400) {//este? badrequest?
                     System.out.println(response.code());
@@ -876,7 +831,7 @@ public class CrearReclamo extends AppCompatActivity {
         snackbar.addCallback(new Snackbar.Callback() {
             @Override
             public void onDismissed(Snackbar snackbar, int event) {
-                if (onDismissed != null) {
+                if (onDismissed != null && getLifecycle().getCurrentState() == Lifecycle.State.RESUMED) {
                     onDismissed.run();
                 }
             }
@@ -910,7 +865,7 @@ public class CrearReclamo extends AppCompatActivity {
                     Reclamo reclamo = new Reclamo(
                             descripcionReclamo.getText().toString(),
                             "Nuevo",
-                            getIntent().getStringExtra("documento"),
+                            documentoEnSesion(),
                             sitio.getIdSitio(),
                             desperfecto.getIdDesperfecto()
                     );
@@ -923,34 +878,127 @@ public class CrearReclamo extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<Integer> call, @NonNull Throwable t) {
-                System.out.println("no funciona");
+                System.out.println(t);
             }
         });
     }
-    private void nuevoSitioLocal(AutenticacionSitio autenticacionSitio, Reclamo reclamo) {
+    private void enviarPendientes() {
+        String documento = documentoEnSesion();
+        for (Reclamo reclamo : helperReclamo.getReclamos()) {
+            String id = reclamo.getIdPreliminar();
+            if (esDeLaSesion(reclamo, documento) && enviosEnCurso.add(id)) {
+                Sitio guardado = helperSitio.getSitio(id);
+                // Sin idSitio, el punto del mapa todavía no se creó en el servidor.
+                if (reclamo.getIdSitio() == 0 && guardado.getIdPreliminar() != null) {
+                    nuevoSitioLocal(guardado, reclamo);
+                } else {
+                    nuevoReclamoLocal(reclamo);
+                }
+            }
+        }
+    }
+
+    private void nuevoSitioLocal(Sitio guardado, Reclamo reclamo) {
         Retrofit retrofit = new Retrofit.Builder().baseUrl("http://10.0.2.2:8080/").addConverterFactory(GsonConverterFactory.create()).build();
 
         SitioService sitioService = retrofit.create(SitioService.class);
 
-        Call<Integer> call = sitioService.nuevoSitio(autenticacionSitio);
+        String id = reclamo.getIdPreliminar();
+        guardado.setIdPreliminar(null);
+        AutenticacionSitio pedido = new AutenticacionSitio();
+        pedido.setAutenticacion(autenticacion);
+        pedido.setSitio(guardado);
+
+        Call<Integer> call = sitioService.nuevoSitio(pedido);
 
         call.enqueue(new Callback<Integer>() {
             @Override
             public void onResponse(@NonNull Call<Integer> call, @NonNull Response<Integer> response) {
-                if (response.body()!= null) {
-
-                    reclamo.setIdSitio(response.body());
-
-                    autenticacionReclamo.setReclamo(reclamo);
-
-                    nuevoReclamo(autenticacionReclamo);
+                if (response.body() == null) {
+                    avisarPendienteNoEnviado(id);
+                    return;
                 }
+                helperReclamo.saveIdSitio(id, response.body());
+                reclamo.setIdSitio(response.body());
+                nuevoReclamoLocal(reclamo);
             }
 
             @Override
             public void onFailure(@NonNull Call<Integer> call, @NonNull Throwable t) {
-                System.out.println("no funciona");
+                System.out.println(t);
+                avisarPendienteNoEnviado(id);
             }
         });
+    }
+
+    private void nuevoReclamoLocal(Reclamo reclamo) {
+        Retrofit retrofit = new Retrofit.Builder().baseUrl("http://10.0.2.2:8080/").addConverterFactory(GsonConverterFactory.create()).build();
+
+        ReclamoService reclamoService = retrofit.create(ReclamoService.class);
+
+        String id = reclamo.getIdPreliminar();
+        reclamo.setIdPreliminar(null);
+        AutenticacionReclamo pedido = new AutenticacionReclamo();
+        pedido.setAutenticacion(autenticacion);
+        pedido.setReclamo(reclamo);
+
+        Call<Reclamo> call = reclamoService.nuevoReclamo(pedido);
+
+        call.enqueue(new Callback<Reclamo>() {
+            @Override
+            public void onResponse(@NonNull Call<Reclamo> call, @NonNull Response<Reclamo> response) {
+                if (response.code() != 201) {
+                    System.out.println(response.code());
+                    avisarPendienteNoEnviado(id);
+                    return;
+                }
+                helperReclamo.deleteReclamo(id);
+                helperSitio.deleteSitio(id);
+                enviosEnCurso.remove(id);
+                assert response.body() != null;
+                Toast.makeText(getApplicationContext(), "Se envió un reclamo guardado. ID: " + response.body().getIdReclamo(), Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Reclamo> call, @NonNull Throwable t) {
+                System.out.println(t);
+                avisarPendienteNoEnviado(id);
+            }
+        });
+    }
+
+    private void avisarPendienteNoEnviado(String id) {
+        enviosEnCurso.remove(id);
+        Toast.makeText(getApplicationContext(), "No se pudo enviar un reclamo guardado. Se va a reintentar.", Toast.LENGTH_LONG).show();
+    }
+
+    private void avisarSiHabiaFotos() {
+        if (!imageUris.isEmpty()) {
+            Toast.makeText(getApplicationContext(), "El reclamo se guardó sin las fotos.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // El id local lleva el tipo de usuario, para que un vecino y un inspector con el mismo documento no se mezclen.
+    private String idPreliminar(UUID uuid) {
+        return getIntent().getStringExtra("USUARIO") + "-" + uuid.toString().substring(0, 5);
+    }
+
+    private boolean esDeLaSesion(Reclamo reclamo, String documento) {
+        String id = reclamo.getIdPreliminar();
+        // Los reclamos guardados por versiones anteriores no tienen el tipo en el id.
+        boolean mismoTipo = !id.contains("-") || id.startsWith(getIntent().getStringExtra("USUARIO") + "-");
+        return mismoTipo && documento != null && reclamo.getDocumento().trim().equalsIgnoreCase(documento.trim());
+    }
+
+    // El inspector pierde el documento al volver de esta pantalla a la lista: se usa el que se guardó al ingresar.
+    private String documentoEnSesion() {
+        String documento = getIntent().getStringExtra("documento");
+        if (documento == null && Objects.equals(getIntent().getStringExtra("USUARIO"), "EMPLEADO")) {
+            List<Empleado> empleados = new EmpleadoHelper(this).getEmpleados();
+            if (!empleados.isEmpty()) {
+                documento = empleados.get(0).getDocumento();
+            }
+        }
+        return documento;
     }
 }

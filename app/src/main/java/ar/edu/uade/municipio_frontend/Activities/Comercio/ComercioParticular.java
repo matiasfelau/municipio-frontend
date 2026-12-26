@@ -142,7 +142,6 @@ public class ComercioParticular extends AppCompatActivity {
 
         ComercioService comercioService = retrofit.create(ComercioService.class);
 
-        System.out.println(autenticacion.getToken());
 
         Call<Comercio> call = comercioService.getComercio(id, autenticacion);
 
@@ -150,8 +149,6 @@ public class ComercioParticular extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Comercio> call, @NonNull Response<Comercio> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println(response.code());
-                    System.out.println("entro");
 
                     comercio = response.body();
 
@@ -168,9 +165,12 @@ public class ComercioParticular extends AppCompatActivity {
 
                     descripcionComercioParticular.setText(comercio.getDescripcion());
 
+                    if (comercio.getLatitud() != null && comercio.getLongitud() != null) {
+                        mapHelper.setLocation(comercio.getLatitud(), comercio.getLongitud());
+                    }
+
                     getFotos(comercio.getIdComercio());
 
-                    System.out.println(comercio.toString());
 
 
                 } else if (response.code() == 400) {//este? badrequest?
@@ -200,13 +200,12 @@ public class ComercioParticular extends AppCompatActivity {
 
         ComercioService comercioService = retrofit.create(ComercioService.class);
 
-        Call<List<String>> call = comercioService.getFotos(id);
+        Call<List<String>> call = comercioService.getFotos(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<List<String>>() {
             @Override
             public void onResponse(@NonNull Call<List<String>> call, @NonNull Response<List<String>> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println("LAS FOTOS DAN" + response.code());
 
                     List<String> imageUrls = response.body();
                     assert imageUrls != null;
@@ -275,7 +274,6 @@ public class ComercioParticular extends AppCompatActivity {
                     }
                 })
                 .into(imageView);
-        //Picasso.get().load(url).into(imageView);
     }
 
 

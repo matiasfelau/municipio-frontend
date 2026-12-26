@@ -6,7 +6,6 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
@@ -31,28 +30,19 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
     private static final String CHANNEL_ID = "default_channel";
-    private final String TAG = "MyFirebaseMessagingService";
     @Override
     public void onMessageReceived(RemoteMessage remoteMessage) {
-        // Handle FCM messages here.
-        System.out.println("ME LLEGO LLAMADA DEL FIREBASE");
-        Log.d(TAG, "From: " + remoteMessage.getFrom());
-
         if (!remoteMessage.getData().isEmpty()) {
-            Log.d(TAG, "Message data payload: " + remoteMessage.getData());
             sendNotification(remoteMessage.getData().get("title"), remoteMessage.getData().get("body"));
         }
 
         if (remoteMessage.getNotification() != null) {
-            Log.d(TAG, "Message Notification Body: " + remoteMessage.getNotification().getBody());
             sendNotification(remoteMessage.getNotification().getTitle(), remoteMessage.getNotification().getBody());
         }
     }
 
     @Override
     public void onNewToken(@NonNull String token) {
-        Log.d(TAG, "Refreshed token: " + token);
-        System.out.println("Creó un nuevo token");
         sendTokenToServer(token);
     }
     private void sendTokenToServer(String token) {
@@ -61,6 +51,10 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         NotificationService notificationService = retrofit.create(NotificationService.class);
 
         VecinoHelper vecinoHelper = new VecinoHelper(this);
+
+        if (vecinoHelper.getVecinos().isEmpty()) {
+            return;
+        }
 
         String documento = vecinoHelper.getVecinos().get(0).getDocumento();
 
@@ -71,7 +65,6 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         call.enqueue(new Callback<Void>() {
             @Override
             public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                System.out.println("Salió bien mandar el token del dispositivo");
 
 
             }

@@ -74,6 +74,10 @@ public class VerComercio extends AppCompatActivity {
 
         setContentView(R.layout.activity_ver_comercios);
 
+        vecinoHelper = new VecinoHelper(this);
+        empleadoHelper = new EmpleadoHelper(this);
+        invitadoHelper = new InvitadoHelper(this);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -272,7 +276,6 @@ public class VerComercio extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Comercio>> call, @NonNull Response<List<Comercio>> response) {
                 if (response.code()==200){
-                    System.out.println("si");
                     assert response.body() != null;
                     for (Comercio comercio: response.body()) {
                         adapterComercio.add(comercio);
@@ -336,6 +339,7 @@ public class VerComercio extends AppCompatActivity {
             Intent nuevaActividad = new Intent(VerComercio.this, VecinoIngreso.class);
             nuevaActividad.putExtra("ingresado", false);
             nuevaActividad.putExtra("from", "VerComercio");
+            nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(nuevaActividad);
         } catch (Exception e2) {
             try {
@@ -344,6 +348,7 @@ public class VerComercio extends AppCompatActivity {
                 Intent nuevaActividad = new Intent(VerComercio.this, EmpleadoIngreso.class);
                 nuevaActividad.putExtra("ingresado", false);
                 nuevaActividad.putExtra("from", "VerDenuncias");
+                nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(nuevaActividad);
             } catch (Exception e3) {
                 try {
@@ -352,11 +357,13 @@ public class VerComercio extends AppCompatActivity {
                     Intent nuevaActividad = new Intent(VerComercio.this, InvitadoIngreso.class);
                     nuevaActividad.putExtra("ingresado", false);
                     nuevaActividad.putExtra("from", "VerDenuncias");
+                    nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(nuevaActividad);
                 } catch (Exception e4) {
                     Intent nuevaActividad = new Intent(VerComercio.this, VecinoIngreso.class);
                     nuevaActividad.putExtra("ingresado", false);
                     nuevaActividad.putExtra("from", "VerDenuncias");
+                    nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(nuevaActividad);
                 }
             }

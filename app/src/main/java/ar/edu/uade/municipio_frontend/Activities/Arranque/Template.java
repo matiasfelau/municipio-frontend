@@ -8,7 +8,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.util.Log;
 
 import androidx.activity.EdgeToEdge;
@@ -83,8 +83,6 @@ public class Template extends AppCompatActivity {
                         // Get new FCM registration token
                         String token = task.getResult();
 
-                        // Log and send token to your server
-                        Log.d(TAG, "FCM Token: " + token);
                         try{
                             sendTokenToServer(token);
                         }catch(Exception e){
@@ -104,67 +102,15 @@ public class Template extends AppCompatActivity {
     }
 
     private void requestNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            System.out.println("PEDIDO DE NOTIFICACIONES");
-            boolean hasPermission = ContextCompat.checkSelfPermission(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
                     this,
-                    Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED;
-
-            if (!hasPermission) {
-                System.out.println("NO TIENE PERMISOS DE NOTIFICACION");
-                ActivityCompat.requestPermissions(
-                        this,
-                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                        1
-                );
-            }else{
-                Intent nuevaActividad;
-
-                try {
-                    Vecino vecino = vecinoHelper.getVecinos().get(0);
-
-                    nuevaActividad = new Intent(Template.this, VecinoIngreso.class);
-
-                    nuevaActividad.putExtra("ingresado", true);
-
-                    nuevaActividad.putExtra("documento", vecino.getDocumento());
-
-                    startActivity(nuevaActividad);
-
-                } catch (Exception e2) {
-                    try {
-                        Empleado empleado = empleadoHelper.getEmpleados().get(0);
-
-                        nuevaActividad = new Intent(Template.this, EmpleadoIngreso.class);
-
-                        nuevaActividad.putExtra("ingresado", true);
-
-                        nuevaActividad.putExtra("legajo", empleado.getLegajo());
-
-                        startActivity(nuevaActividad);
-
-                    } catch (Exception e3) {
-                        try {
-                            invitadoHelper.getInvitados().get(0);
-
-                            nuevaActividad = new Intent(Template.this, InvitadoIngreso.class);
-
-                            nuevaActividad.putExtra("ingresado", true);
-
-                            startActivity(nuevaActividad);
-
-                        } catch (Exception e4) {
-                            nuevaActividad = new Intent(Template.this, VecinoIngreso.class);
-
-                            nuevaActividad.putExtra("ingresado", false);
-
-                            startActivity(nuevaActividad);
-
-                        }
-                    }
-                }
-            }
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    1
+            );
+        } else {
+            avanzar();
         }
     }
 
@@ -173,57 +119,58 @@ public class Template extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
         if (requestCode == 1) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Log.d(TAG, "Notification permission granted");
-                Intent nuevaActividad;
-                try {
-                    Vecino vecino = vecinoHelper.getVecinos().get(0);
+            avanzar();
+        }
+    }
 
-                    nuevaActividad = new Intent(Template.this, VecinoIngreso.class);
+    private void avanzar() {
+        Intent nuevaActividad;
+
+        try {
+            Vecino vecino = vecinoHelper.getVecinos().get(0);
+
+            nuevaActividad = new Intent(Template.this, VecinoIngreso.class);
+
+            nuevaActividad.putExtra("ingresado", true);
+
+            nuevaActividad.putExtra("documento", vecino.getDocumento());
+
+            startActivity(nuevaActividad);
+
+        } catch (Exception e2) {
+            try {
+                Empleado empleado = empleadoHelper.getEmpleados().get(0);
+
+                nuevaActividad = new Intent(Template.this, EmpleadoIngreso.class);
+
+                nuevaActividad.putExtra("ingresado", true);
+
+                nuevaActividad.putExtra("legajo", empleado.getLegajo());
+
+                startActivity(nuevaActividad);
+
+            } catch (Exception e3) {
+                try {
+                    invitadoHelper.getInvitados().get(0);
+
+                    nuevaActividad = new Intent(Template.this, InvitadoIngreso.class);
 
                     nuevaActividad.putExtra("ingresado", true);
 
-                    nuevaActividad.putExtra("documento", vecino.getDocumento());
+                    startActivity(nuevaActividad);
+
+                } catch (Exception e4) {
+                    nuevaActividad = new Intent(Template.this, VecinoIngreso.class);
+
+                    nuevaActividad.putExtra("ingresado", false);
 
                     startActivity(nuevaActividad);
 
-                } catch (Exception e2) {
-                    try {
-                        Empleado empleado = empleadoHelper.getEmpleados().get(0);
-
-                        nuevaActividad = new Intent(Template.this, EmpleadoIngreso.class);
-
-                        nuevaActividad.putExtra("ingresado", true);
-
-                        nuevaActividad.putExtra("legajo", empleado.getLegajo());
-
-                        startActivity(nuevaActividad);
-
-                    } catch (Exception e3) {
-                        try {
-                            invitadoHelper.getInvitados().get(0);
-
-                            nuevaActividad = new Intent(Template.this, InvitadoIngreso.class);
-
-                            nuevaActividad.putExtra("ingresado", true);
-
-                            startActivity(nuevaActividad);
-
-                        } catch (Exception e4) {
-                            nuevaActividad = new Intent(Template.this, VecinoIngreso.class);
-
-                            nuevaActividad.putExtra("ingresado", false);
-
-                            startActivity(nuevaActividad);
-
-                        }
-                    }
                 }
-            } else {
-                Log.d(TAG, "Notification permission denied");
             }
         }
     }
+
     public void sendTokenToServer(String token) {
         Retrofit retrofit = new Retrofit.Builder().baseUrl("http://10.0.2.2:8080/").addConverterFactory(GsonConverterFactory.create()).build();
 
@@ -240,7 +187,6 @@ public class Template extends AppCompatActivity {
         call.enqueue(new Callback<Void>() {
             @Override
             public void onResponse(@androidx.annotation.NonNull Call<Void> call, @androidx.annotation.NonNull Response<Void> response) {
-                System.out.println("Salió bien mandar el token del dispositivo");
 
 
             }

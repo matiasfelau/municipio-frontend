@@ -197,6 +197,7 @@ public class VerPublicaciones extends AppCompatActivity {
                     @NonNull Response<List<Publicacion>> response) {
                 if (response.code() == 200) {
                     publicaciones.clear();
+                    prueba.clear();
                     for (Publicacion p : response.body()) {
                         prueba.add(p);
                     }
@@ -269,6 +270,7 @@ public class VerPublicaciones extends AppCompatActivity {
 
         nuevaActividad.putExtra("from", "VerPublicaciones");
 
+        nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(nuevaActividad);
 
     }

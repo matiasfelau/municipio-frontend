@@ -288,7 +288,6 @@ public class ReclamoParticular extends AppCompatActivity {
                     }
                 })
                 .into(imageView);
-        //Picasso.get().load(url).into(imageView);
     }
 
     private void getFotos(int id) {
@@ -296,13 +295,12 @@ public class ReclamoParticular extends AppCompatActivity {
 
         ReclamoService reclamoService = retrofit.create(ReclamoService.class);
 
-        Call<List<String>> call = reclamoService.getFotos(id);
+        Call<List<String>> call = reclamoService.getFotos(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<List<String>>() {
             @Override
             public void onResponse(@NonNull Call<List<String>> call, @NonNull Response<List<String>> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println("LAS FOTOS DAN" + response.code());
 
                     List<String> imageUrls = response.body();
                     assert imageUrls != null;
@@ -337,7 +335,6 @@ public class ReclamoParticular extends AppCompatActivity {
 
     private void addItem(MovimientoReclamo movimientoReclamo){
         if (movimientoReclamo != null) {
-            System.out.println(movimientoReclamo.toString());
             adapter.add(movimientoReclamo.getCausa()+" "+movimientoReclamo.getFecha().substring(0,10));
         }
 
@@ -348,7 +345,6 @@ public class ReclamoParticular extends AppCompatActivity {
 
         ReclamoService reclamoService = retrofit.create(ReclamoService.class);
 
-        System.out.println(autenticacion.getToken());
 
         Call<Reclamo> call = reclamoService.getReclamo(id, autenticacion);
 
@@ -356,7 +352,6 @@ public class ReclamoParticular extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Reclamo> call, @NonNull Response<Reclamo> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println(response.code());
 
                     reclamo = response.body();
 
@@ -369,7 +364,6 @@ public class ReclamoParticular extends AppCompatActivity {
 
                     getFotos(reclamo.getIdReclamo());
 
-                    System.out.println(reclamo.toString());
 
                     getSitio(reclamo.getIdSitio());
 
@@ -402,13 +396,12 @@ public class ReclamoParticular extends AppCompatActivity {
 
         SitioService sitioService = retrofit.create(SitioService.class);
 
-        Call<Sitio> call = sitioService.getSitio(id);
+        Call<Sitio> call = sitioService.getSitio(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<Sitio>() {
             @Override
             public void onResponse(@NonNull Call<Sitio> call, @NonNull Response<Sitio> response) {
                 if (response.code() == 200) {//este created
-                    System.out.println(response.code());
 
                     Sitio sitio = response.body();
 
@@ -454,14 +447,12 @@ public class ReclamoParticular extends AppCompatActivity {
 
         ReclamoService reclamoService = retrofit.create(ReclamoService.class);
 
-        Call<List<MovimientoReclamo>> call = reclamoService.getMovimientos(id);
+        Call<List<MovimientoReclamo>> call = reclamoService.getMovimientos(id, "Bearer " + autenticacion.getToken());
 
         call.enqueue(new Callback<List<MovimientoReclamo>>() {
             @Override
             public void onResponse(@NonNull Call<List<MovimientoReclamo>> call, @NonNull Response<List<MovimientoReclamo>> response) {
-                System.out.println("BRODA UAHHH");
                 if (response.code() == 200) {//este created
-                    System.out.println("SI ENTRA");
                     assert response.body() != null;
                     for (MovimientoReclamo movimientoReclamo : response.body()) {
                         addItem(movimientoReclamo);

@@ -5,6 +5,7 @@ import ar.edu.uade.municipio_frontend.Models.Token;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
@@ -19,10 +20,10 @@ public interface CredencialVecinoService {
     Call<Token> getToken(@Body CredencialVecino credencialVecino);
 
     @GET(API_ROUTE+"/confirmar-primer-ingreso"+"/{documento}")
-    Call<Boolean> getConfirmacion(@Path("documento") String documento);
+    Call<Boolean> getConfirmacion(@Path("documento") String documento, @Header("Authorization") String autorizacion);
 
     @PUT(API_ROUTE+"/primer-ingreso")
-    Call<Boolean> modificarPassword(@Body CredencialVecino credencialVecino);
+    Call<Boolean> modificarPassword(@Body CredencialVecino credencialVecino, @Header("Authorization") String autorizacion);
 
     @PUT(API_ROUTE+"/recuperacion")
     Call<Boolean> recuperarPassword(@Body CredencialVecino credencialVecino);

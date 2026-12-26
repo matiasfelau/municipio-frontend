@@ -254,6 +254,7 @@ public class VerProfesionales extends AppCompatActivity {
 
         nuevaActividad.putExtra("from", "VerProfesionales");
 
+        nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(nuevaActividad);
 
     }
@@ -323,7 +324,6 @@ public class VerProfesionales extends AppCompatActivity {
             public void onResponse(@NonNull Call<List<Profesional>> call,
                     @NonNull Response<List<Profesional>> response) {
                 if (response.code() == 200) {
-                    System.out.println("si");
                     for (Profesional profesional : response.body()) {
                         adapterProfesionales.add(profesional);
 

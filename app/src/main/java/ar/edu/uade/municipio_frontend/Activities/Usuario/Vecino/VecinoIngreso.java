@@ -86,7 +86,6 @@ public class VecinoIngreso extends AppCompatActivity {
 
         if (ingresado) {
             Vecino vecino = helper.getVecinoByDocumento(getIntent().getStringExtra("documento"));
-            System.out.println(vecino.toString());
             ingresar(new CredencialVecino(
                     vecino.getDocumento(),
                     vecino.getPassword(),
@@ -111,9 +110,9 @@ public class VecinoIngreso extends AppCompatActivity {
         spinnerTipoDocumentacion.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position==1) {
+                if (position==0) {
                     tipoDocumentacion = "DNI";
-                } else if (position==2) {
+                } else if (position==1) {
                     tipoDocumentacion = "PAS";
                 }
             }
@@ -174,7 +173,7 @@ public class VecinoIngreso extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Token> call, @NonNull Response<Token> response) {
                 if (response.body() != null) {
-                    buscar(credencialVecino.getDocumento());
+                    buscar(credencialVecino.getDocumento(), credencialVecino.getPassword(), response.body().getToken());
                     verificar(credencialVecino.getDocumento(), response.body().getToken());
                 } else {
                     avisoDatosIncorrectos.setVisibility(View.VISIBLE);
@@ -189,18 +188,21 @@ public class VecinoIngreso extends AppCompatActivity {
 
     }
 
-    private void buscar(String documento) {
+    private void buscar(String documento, String password, String token) {
         Retrofit retrofit = new Retrofit.Builder().baseUrl("http://10.0.2.2:8080/").addConverterFactory(GsonConverterFactory.create()).build();
 
         VecinoService vecinoService = retrofit.create(VecinoService.class);
 
-        Call<Vecino> call = vecinoService.getPerfil(documento);
+        Call<Vecino> call = vecinoService.getPerfil(documento, "Bearer " + token);
 
         call.enqueue(new Callback<Vecino>() {
             @Override
             public void onResponse(@NonNull Call<Vecino> call, @NonNull Response<Vecino> response) {
                 if (response.body() != null) {
-                    helper.saveVecino(response.body());
+                    Vecino vecino = response.body();
+                    vecino.setPassword(password);
+                    helper.deleteVecinos();
+                    helper.saveVecino(vecino);
 
                 }
             }
@@ -216,7 +218,7 @@ public class VecinoIngreso extends AppCompatActivity {
 
         CredencialVecinoService credencialVecinoService = retrofit.create(CredencialVecinoService.class);
 
-        Call<Boolean> call = credencialVecinoService.getConfirmacion(documento);
+        Call<Boolean> call = credencialVecinoService.getConfirmacion(documento, "Bearer " + token);
 
         call.enqueue(new Callback<Boolean>() {
             @Override

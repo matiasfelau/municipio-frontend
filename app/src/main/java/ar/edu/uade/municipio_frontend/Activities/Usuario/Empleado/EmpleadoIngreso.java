@@ -141,29 +141,7 @@ public class EmpleadoIngreso extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Token> call, @NonNull Response<Token> response) {
                 if (response.body() != null) {
-                    buscar(empleado.getLegajo(), response.body());
-                    System.out.println("EMPLEADO RECONOCIDO ...");
-
-                    Empleado e = helper.getEmpleadoByLegajo(empleado.getLegajo());
-
-                    /*
-                    System.out.println(e.toString());
-
-                    Intent nuevaActividad = new Intent(EmpleadoIngreso.this, VerReclamos.class);
-
-                    nuevaActividad.putExtra("legajo", e.getLegajo());
-
-                    nuevaActividad.putExtra("documento", e.getDocumento());
-
-                    nuevaActividad.putExtra("token", response.body().getToken());
-
-                    nuevaActividad.putExtra("from", "EmpleadoIngreso");
-
-                    nuevaActividad.putExtra("USUARIO", "EMPLEADO");
-
-                    startActivity(nuevaActividad);
-
-                     */
+                    buscar(empleado.getLegajo(), empleado.getPassword(), response.body());
 
                 } else {
                     avisoDatosIncorrectos.setVisibility(View.VISIBLE);
@@ -179,18 +157,21 @@ public class EmpleadoIngreso extends AppCompatActivity {
 
     }
 
-    private void buscar(int legajo, Token token) {
+    private void buscar(int legajo, String password, Token token) {
         Retrofit retrofit = new Retrofit.Builder().baseUrl("http://10.0.2.2:8080/").addConverterFactory(GsonConverterFactory.create()).build();
 
         EmpleadoService empleadoService = retrofit.create(EmpleadoService.class);
 
-        Call<Empleado> call = empleadoService.getPerfil(legajo);
+        Call<Empleado> call = empleadoService.getPerfil(legajo, "Bearer " + token.getToken());
 
         call.enqueue(new Callback<Empleado>() {
             @Override
             public void onResponse(@NonNull Call<Empleado> call, @NonNull Response<Empleado> response) {
                 if (response.body() != null) {
-                    helper.saveEmpleado(response.body());
+                    Empleado perfil = response.body();
+                    perfil.setPassword(password);
+                    helper.deleteEmpleados();
+                    helper.saveEmpleado(perfil);
 
                     Intent nuevaActividad = new Intent(EmpleadoIngreso.this, VerReclamos.class);
 

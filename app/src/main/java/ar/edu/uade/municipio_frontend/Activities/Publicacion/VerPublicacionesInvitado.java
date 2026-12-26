@@ -34,6 +34,7 @@ import ar.edu.uade.municipio_frontend.Models.Publicacion;
 import ar.edu.uade.municipio_frontend.Models.Vecino;
 import ar.edu.uade.municipio_frontend.R;
 import ar.edu.uade.municipio_frontend.Services.PublicacionService;
+import ar.edu.uade.municipio_frontend.Utilities.Adapter.AdapterPublicacion;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -43,7 +44,6 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class VerPublicacionesInvitado extends AppCompatActivity {
 
     ImageButton botonLogout;
-    ImageButton botonCambiarPantallaDerecha;
     ImageButton botonCambiarPantallaIzquierda;
     ImageButton botonCambiarPaginaDerecha;
     ImageButton botonCambiarPaginaIzquierda;
@@ -57,7 +57,6 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
     List<Publicacion> mPublicaciones;
     int paginaActual = 1;
     int totalPaginas = 1;
-    final int ITEMS_POR_PAGINA = 10;
     private Autenticacion autenticacion;
 
     @Override
@@ -89,7 +88,12 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
             botonCambiarPaginaDerecha.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    // Acción al hacer clic
+                    if (paginaActual < totalPaginas) {
+                        paginaActual++;
+                        textPaginaActual.setText(String.valueOf(paginaActual));
+                        actualizarBotones();
+                        getPublicaciones(paginaActual);
+                    }
                 }
             });
         } else {
@@ -111,7 +115,12 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
             botonCambiarPaginaIzquierda.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    // Acción al hacer clic
+                    if (paginaActual > 1) {
+                        paginaActual--;
+                        textPaginaActual.setText(String.valueOf(paginaActual));
+                        actualizarBotones();
+                        getPublicaciones(paginaActual);
+                    }
                 }
             });
         } else {
@@ -131,13 +140,14 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
 
         // Configuración de la lista de publicaciones
         mPublicaciones = new ArrayList<>();
-        mAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, mPublicaciones);
+        mAdapter = new AdapterPublicacion(this, mPublicaciones);
         listPublicaciones.setAdapter(mAdapter);
 
         // Configurar visibilidad inicial de los botones de navegación
         actualizarBotones();
 
         // Cargar datos desde la base de datos
+        getPaginas();
         getPublicaciones(paginaActual);
 
         // Listeners
@@ -150,39 +160,12 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
             });
         }
 
-        if (botonCambiarPantallaDerecha != null) {
-            botonCambiarPantallaDerecha.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (paginaActual < totalPaginas) {
-                        paginaActual++;
-                        getPublicaciones(paginaActual);
-                    }
-                }
-            });
-        }
-
-        if (botonCambiarPantallaIzquierda != null) {
-            botonCambiarPantallaIzquierda.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (paginaActual > 1) {
-                        paginaActual--;
-                        getPublicaciones(paginaActual);
-                    } else {
-                        // Volver a la actividad de profesionales
-                        Intent intent = new Intent(VerPublicacionesInvitado.this, VerProfesionales.class);
-                        startActivity(intent);
-                    }
-                }
-            });
-        }
-
         // Listener para el botón de flecha atrás
         botonFlechaAtras.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(VerPublicacionesInvitado.this, InvitadoIngreso.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
             }
         });
@@ -234,6 +217,7 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
 
         nuevaActividad.putExtra("from", "VerPublicacionesInvitado");
 
+        nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(nuevaActividad);
     }
 
@@ -253,8 +237,6 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
                     mPublicaciones.clear();
                     mPublicaciones.addAll(response.body());
                     mAdapter.notifyDataSetChanged();
-                    totalPaginas = (int) Math.ceil((double) response.body().size() / ITEMS_POR_PAGINA);
-                    actualizarBotones();
                 } else {
                     // Manejar error en la respuesta
                 }
@@ -263,6 +245,29 @@ public class VerPublicacionesInvitado extends AppCompatActivity {
             @Override
             public void onFailure(Call<List<Publicacion>> call, Throwable t) {
                 // Manejar fallo en la llamada
+            }
+        });
+    }
+
+    private void getPaginas() {
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl("http://10.0.2.2:8080/")
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        PublicacionService service = retrofit.create(PublicacionService.class);
+        service.getPaginas(autenticacion).enqueue(new Callback<Integer>() {
+            @Override
+            public void onResponse(Call<Integer> call, Response<Integer> response) {
+                if (response.body() != null) {
+                    totalPaginas = response.body();
+                    actualizarBotones();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Integer> call, Throwable t) {
+                System.out.println(t);
             }
         });
     }

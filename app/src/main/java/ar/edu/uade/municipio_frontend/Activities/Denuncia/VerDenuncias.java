@@ -77,6 +77,10 @@ public class VerDenuncias extends AppCompatActivity {
 
         setContentView(R.layout.activity_ver_denuncias);
 
+        vecinoHelper = new VecinoHelper(this);
+        empleadoHelper = new EmpleadoHelper(this);
+        invitadoHelper = new InvitadoHelper(this);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -429,6 +433,7 @@ public class VerDenuncias extends AppCompatActivity {
             Intent nuevaActividad = new Intent(VerDenuncias.this, VecinoIngreso.class);
             nuevaActividad.putExtra("ingresado", false);
             nuevaActividad.putExtra("from", "VerDenuncias");
+            nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(nuevaActividad);
         } catch (Exception e2) {
             try {
@@ -437,6 +442,7 @@ public class VerDenuncias extends AppCompatActivity {
                 Intent nuevaActividad = new Intent(VerDenuncias.this, EmpleadoIngreso.class);
                 nuevaActividad.putExtra("ingresado", false);
                 nuevaActividad.putExtra("from", "VerDenuncias");
+                nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(nuevaActividad);
             } catch (Exception e3) {
                 try {
@@ -445,11 +451,13 @@ public class VerDenuncias extends AppCompatActivity {
                     Intent nuevaActividad = new Intent(VerDenuncias.this, InvitadoIngreso.class);
                     nuevaActividad.putExtra("ingresado", false);
                     nuevaActividad.putExtra("from", "VerDenuncias");
+                    nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(nuevaActividad);
                 } catch (Exception e4) {
                     Intent nuevaActividad = new Intent(VerDenuncias.this, VecinoIngreso.class);
                     nuevaActividad.putExtra("ingresado", false);
                     nuevaActividad.putExtra("from", "VerDenuncias");
+                    nuevaActividad.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(nuevaActividad);
                 }
             }

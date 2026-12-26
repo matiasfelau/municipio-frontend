@@ -46,13 +46,6 @@ public class InvitadoIngreso extends AppCompatActivity {
 
         helper = new InvitadoHelper(this);
 
-        boolean ingresado = getIntent().getBooleanExtra("ingresado", false);
-
-        if (ingresado) {
-            ingresar();
-
-        }
-
         botonIngresar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -69,20 +62,6 @@ public class InvitadoIngreso extends AppCompatActivity {
 
             }
         });
-
-    }
-
-    private void ingresar() {
-        /*
-         * helper.saveInvitado(new Invitado(1, "John Doe"));
-         * 
-         * Intent nuevaActividad = new Intent(InvitadoIngreso.this,
-         * VerPublicacionesInvitado.class);
-         * 
-         * nuevaActividad.putExtra("from", "InvitadoIngreso");
-         * 
-         * startActivity(nuevaActividad);
-         */
 
     }
 
