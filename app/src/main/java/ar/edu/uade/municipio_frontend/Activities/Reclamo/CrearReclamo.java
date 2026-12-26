@@ -316,6 +316,10 @@ public class CrearReclamo extends AppCompatActivity {
         buttonGenerar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (desperfectoObjeto.isEmpty() || (!checkBoxMapa.isChecked() && sitiosObjeto.isEmpty())) {
+                    Toast.makeText(getApplicationContext(), "No se cargaron las listas. Revisá la conexión y volvé a entrar.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 UUID uuid = UUID.randomUUID();
                 sitio = new Sitio();
                 if (checkBoxMapa.isChecked()) {
@@ -488,6 +492,7 @@ public class CrearReclamo extends AppCompatActivity {
         btnAceptar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                dialog.dismiss();
                 nuevoSitio(autenticacionSitio);
             }
         });
@@ -556,6 +561,7 @@ public class CrearReclamo extends AppCompatActivity {
         btnAceptar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                dialog.dismiss();
                 nuevoReclamo(autenticacionReclamo);
             }
         });
