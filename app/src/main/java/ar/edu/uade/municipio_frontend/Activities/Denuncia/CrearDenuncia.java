@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.snackbar.Snackbar;
 
@@ -364,7 +365,7 @@ public class CrearDenuncia extends AppCompatActivity {
         snackbar.addCallback(new Snackbar.Callback() {
             @Override
             public void onDismissed(Snackbar snackbar, int event) {
-                if (onDismissed != null) {
+                if (onDismissed != null && getLifecycle().getCurrentState() == Lifecycle.State.RESUMED) {
                     onDismissed.run();
                 }
             }
