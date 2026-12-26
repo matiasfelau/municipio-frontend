@@ -44,7 +44,7 @@ La flecha de abajo a la derecha, en la pantalla de ingreso, cambia entre vecino,
 
 ## Trabajo sin Wi-Fi
 
-Al generar un reclamo sin Wi-Fi, la app pregunta si se usan los datos móviles. Si la respuesta es no, guarda el reclamo en SQLite y lo envía la próxima vez que la misma persona abre la pantalla de nuevo reclamo con Wi-Fi. Se borra del teléfono recién cuando el servidor lo recibe; si el envío falla, la app avisa y lo reintenta la vez siguiente.
+Al generar un reclamo sin Wi-Fi, la app pregunta si se usan los datos móviles. Si la respuesta es no, guarda el reclamo en SQLite y lo envía la próxima vez que la misma persona abre la pantalla de nuevo reclamo con Wi-Fi. Se borra del teléfono recién cuando el servidor lo recibe; si el envío falla, la app avisa y lo reintenta la vez siguiente. Sin ninguna red no se puede generar: las listas se cargan al entrar a la pantalla y, si faltan, «Generar» avisa.
 
 ## Tecnologías
 
@@ -72,8 +72,7 @@ Para probar el registro: DNI `32333444`, DNI `33444555` o pasaporte `AAA123456`.
 
 ## Limitaciones
 
-- **Cruce de sesiones.** El aviso con el ID de un reclamo nuevo sigue pendiente aunque se salga de la pantalla. Si después otra persona entra en el mismo teléfono y carga un reclamo, se abre la lista con la sesión anterior y se puede actuar con ella: por ejemplo, un vecino carga reclamos como inspector. La denuncia a un vecino usa el mismo tipo de aviso. Cerrar la app del todo antes de cambiar de usuario lo evita.
-- Si la pantalla de nuevo reclamo se abre sin ninguna red (ni Wi-Fi ni datos), las listas quedan vacías y «Generar» cierra la app.
+- **Salir desde Denuncias o Comercios no cierra la sesión.** Se abre el ingreso, pero la sesión queda guardada: al volver a abrir la app se entra otra vez con ese vecino, incluso si después ingresó un inspector. Salir desde Reclamos, Profesionales o Publicaciones sí la cierra.
 - La dirección del servidor, `10.0.2.2:8080`, está escrita en el código y solo sirve en el emulador.
 - La comunicación es por HTTP, sin cifrar.
 - La contraseña queda en texto plano en el dispositivo, para volver a entrar sin escribirla.
@@ -81,13 +80,14 @@ Para probar el registro: DNI `32333444`, DNI `33444555` o pasaporte `AAA123456`.
 - De un reclamo guardado sin Wi-Fi no se conservan las fotos.
 - Un reclamo guardado que el servidor rechace, por ejemplo sin descripción, se reintenta cada vez y no se puede borrar desde la app.
 - Si el servidor tarda más de 10 segundos en responder, el reclamo guardado se envía de nuevo y queda duplicado.
-- En el aviso de falta de Wi-Fi, «SI» no cierra el cuadro y cada toque envía otro reclamo.
 - Un reclamo nuevo que falla al enviarse no muestra ningún aviso y, si llevaba un punto del mapa, cada intento crea otro sitio.
 - Al girar la pantalla de nuevo reclamo se pierden las fotos elegidas, sin aviso. En horizontal, además, «Generar» queda fuera de la pantalla.
 - Un reclamo buscado por número solo se puede abrir si está en la página que se estaba viendo.
 - Los adjuntos de una denuncia no pueden pasar los 10 MB en total. Los elegidos no se pueden quitar: para cambiarlos hay que volver atrás y empezar de nuevo.
 - Si el alta de un comercio o de un profesional no llega a hacerse (le falta el nombre, el correo no es válido, el servidor la rechaza o no hay red), no se muestra ningún aviso. Una denuncia enviada sin red tampoco avisa.
-- Al denunciar a un vecino, la pantalla sigue abierta hasta descartar el aviso con el ID, y mientras tanto se puede enviar otra vez la misma denuncia.
+- Al crear un reclamo o denunciar a un vecino, la pantalla sigue abierta con el aviso del ID y volver a enviar crea otro. El aviso no se descarta deslizándolo: a la lista se va con «Copiar ID», que la abre dos veces, así que el primer «atrás» parece no hacer nada.
+- Si se gira el teléfono mientras está ese aviso, se pierde y el formulario queda cargado, aunque el envío ya se hizo.
+- El aviso de una denuncia nueva dice «El ID del reclamo es».
 - Si al dar un alta se concede solo la ubicación aproximada, el mapa de esa pantalla no se centra en el dispositivo.
 - En el detalle de un comercio o de un profesional, tocar el mapa mueve el marcador, sin guardar nada.
 - Los PDF adjuntos se abren con el visor de Google, así que necesitan un servidor accesible desde internet.
