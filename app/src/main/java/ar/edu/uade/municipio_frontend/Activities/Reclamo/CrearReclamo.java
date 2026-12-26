@@ -517,6 +517,7 @@ public class CrearReclamo extends AppCompatActivity {
                 );
 
                 helperReclamo.saveReclamo(reclamo);
+                avisarSiHabiaFotos();
 
                 dialog.dismiss();
 
@@ -566,6 +567,7 @@ public class CrearReclamo extends AppCompatActivity {
                 reclamo.setIdPreliminar(idPreliminar(uuid));
 
                 helperReclamo.saveReclamo(reclamo);
+                avisarSiHabiaFotos();
 
                 dialog.dismiss();
 
@@ -961,6 +963,12 @@ public class CrearReclamo extends AppCompatActivity {
     private void avisarPendienteNoEnviado(String id) {
         enviosEnCurso.remove(id);
         Toast.makeText(getApplicationContext(), "No se pudo enviar un reclamo guardado. Se va a reintentar.", Toast.LENGTH_LONG).show();
+    }
+
+    private void avisarSiHabiaFotos() {
+        if (!imageUris.isEmpty()) {
+            Toast.makeText(getApplicationContext(), "El reclamo se guardó sin las fotos.", Toast.LENGTH_LONG).show();
+        }
     }
 
     // El id local lleva el tipo de usuario, para que un vecino y un inspector con el mismo documento no se mezclen.
