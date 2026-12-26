@@ -321,7 +321,7 @@ public class CrearDenuncia extends AppCompatActivity {
                     return;
                 }
 
-                String message = "El ID del reclamo es: " + response.body().getIdDenuncia();
+                String message = "El ID de la denuncia es: " + response.body().getIdDenuncia();
                 showSnackbarAndWait(message,response.body().getIdDenuncia(), true, this::navigateToVerDenuncias);
             }
 
